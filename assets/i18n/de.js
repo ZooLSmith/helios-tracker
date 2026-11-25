@@ -33,6 +33,7 @@ export default {
   "index.preview.skills": "Der Skillbaum eines Spielers, mit dem Tooltip einer Fertigkeit",
   "index.preview.missions": "Jetzt beste: die Missionen, die sich als Nächstes lohnen",
   "index.preview.vending": "Das Angebot eines Verkaufsautomaten, sein Angebot des Tages",
+  "index.preview.damage": "Die drei Ansichten des Schadensprotokolls, Live, Rückblick und Protokoll, in einem Koop-Kampf gegen Saturn",
   "index.preview.layers": "Der Tab Ebenen: jede Ebene mit eigenen Optionen",
   "index.preview.overview": "Die Karte von Three Horns - Valley mit ihren Markierungen, links das Panel, rechts die Karte eines Gegenstands",
   "index.map": "Was ist auf der Karte?",
@@ -68,7 +69,7 @@ export default {
 
   "index.more": "Mehr als eine Karte",
   "index.more.damage": "Schadensprotokoll",
-  "index.more.damageText": "Jeder Treffer, jeder Todesstoß und jede Heilung im Kampf, deine und die deiner Koop-Partner.",
+  "index.more.damageText": "Jeder Treffer, jeder Todesstoß und jede Heilung im Kampf, deine und die deiner <span class=\"nowrap\">Koop-Partner</span>.",
   "index.more.damage.realtime": "Live",
   "index.more.damage.realtimeText": "Die Gegner im Kampf, jeder Gesundheitsbalken aufgeteilt nach dem, der ihn abgezogen hat.",
   "index.more.damage.recap": "Rückblick",

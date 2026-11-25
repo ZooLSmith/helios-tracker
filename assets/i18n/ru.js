@@ -33,6 +33,7 @@ export default {
   "index.preview.skills": "Дерево навыков игрока с подсказкой навыка",
   "index.preview.missions": "Лучшие сейчас: задания, которые стоит сделать дальше",
   "index.preview.vending": "Ассортимент торгового автомата и его товар дня",
+  "index.preview.damage": "Три вида журнала урона — Сейчас, Итоги и Журнал — в кооперативном бою с Saturn",
   "index.preview.layers": "Вкладка «Слои»: у каждого слоя свои настройки",
   "index.preview.overview": "Карта Three Horns - Valley с метками: слева панель, справа карточка предмета",
   "index.map": "Что на карте?",

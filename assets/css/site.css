@@ -313,6 +313,9 @@ h2 small, h3 small { font-size: .6em; }
 h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: 1; }
 .anchor:hover { color: var(--accent); }
 
+/* a word kept on one line (a catalog's "co-op": never broken at its hyphen) */
+.nowrap { white-space: nowrap; }
+
 /* ---- code ---- */
 code, kbd { font: .88em/1.4 var(--font-code); }
 :not(pre) > code { padding: .08em .35em; background: var(--card); border: 1px solid var(--divider); border-radius: 3px; overflow-wrap: anywhere; }
@@ -375,7 +378,8 @@ kbd { padding: .05em .4em; background: var(--control); border: 1px solid var(--p
 }
 
 /* ---- home: the features - a screenshot and its text side by side (.flip: the screenshot on the right; .tall: a
-   panel's screenshot, narrow, its top faded out; .noshot: none yet, the points as cards), one column on a phone.
+   panel's screenshot, narrow, its top faded out; .wide: a wide one, the whole width, its points in columns under it),
+   one column on a phone.
    A screenshot: a link to the whole image, opened over the page (site.js initShots) ---- */
 .features { display: grid; gap: 2.2rem; margin: 1.2rem 0 2rem; }
 .feature { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-areas: "shot text";
@@ -386,7 +390,6 @@ kbd { padding: .05em .4em; background: var(--control); border: 1px solid var(--p
 /* .panel: a panel cut out on a transparent background, shown whole */
 .feature.panel { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
 .feature.panel.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
-.feature.noshot { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text"; }
 .shot { grid-area: shot; display: block; cursor: zoom-in; transition: filter .15s; }
 .shot:hover, .shot:focus-visible { filter: brightness(1.12); }
 .shot img { width: 100%; height: auto; }
@@ -399,19 +402,29 @@ kbd { padding: .05em .4em; background: var(--control); border: 1px solid var(--p
 .points li { margin: 0; padding-left: 1rem; position: relative; font-size: .93rem; line-height: 1.45; color: var(--dim); }
 .points li::before { content: ""; position: absolute; left: 0; top: .5em; width: .4rem; height: .4rem;
   background: var(--accent); transform: rotate(45deg); }
-.points b { margin-right: .3rem; color: var(--text-bright); }
-/* no screenshot: the points side by side, as the cards below */
-.feature.noshot .points { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
-.feature.noshot .points li { padding: .8rem 1rem .85rem; border-radius: 4px;
-  background: linear-gradient(color-mix(in srgb, var(--tint) 11%, var(--bg)), color-mix(in srgb, var(--tint) 4%, var(--bg)));
-  border: 1px solid color-mix(in srgb, var(--divider) 70%, transparent);
-  border-top: 1px solid color-mix(in srgb, var(--panel-edge) 55%, var(--bg)); }
-.feature.noshot .points li::before { display: none; }
-.feature.noshot .points b { display: block; margin: 0 0 .2rem; }
+/* a point's title, run into its text: a colon after it, as each language writes one (the space after it is in the
+   HTML: the search and search engines read it) */
+.points b { color: var(--text-bright); }
+.points b::after { content: ":"; }
+:lang(fr) .points b::after { content: "\a0:"; }
+:lang(ja) .points b::after, :lang(zh) .points b::after { content: "："; }
+/* a wide screenshot: its points side by side above it, one over each panel it shows (on a phone: one column, run
+   into their text, under it) */
+.feature.wide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "points" "shot"; gap: .9rem; }
+.feature.wide .points { grid-area: points; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; margin: 0; }
+.feature.wide .points b { display: block; margin: 0 0 .15rem; }
+@media (width > 44rem) { .feature.wide .points b::after { content: none; } } /* on its own line: no colon */
 @media (max-width: 44rem) {
-  .feature, .feature.flip, .feature.tall, .feature.tall.flip, .feature.panel, .feature.panel.flip { grid-template-columns: minmax(0, 1fr); grid-template-areas: "shot" "text"; gap: .9rem; }
-  .feature.noshot { grid-template-areas: "text"; }
-  .feature.tall .shot { max-height: 16rem; }
+  /* one column: the title and its line, the screenshot, the points (the text's block undone to put it in between) */
+  .feature { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .feature-text { display: contents; }
+  .feature .shot { order: 1; margin: 0 0 1rem; }
+  .feature .points { order: 2; margin: 0; }
+  .feature.wide .points { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .feature.wide .points b { display: inline; }
+  /* a panel's screenshot cut off as the Mission log's: its top, the rest fading out (the link opens it whole) */
+  .feature.tall .shot, .feature.panel .shot { max-height: 16rem; overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 }
 
 /* the legend: folded to its first cards (the most important), the rest fading under them - a button unfolds it.

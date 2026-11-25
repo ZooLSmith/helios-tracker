@@ -33,6 +33,7 @@ export default {
   "index.preview.skills": "플레이어의 스킬 트리와 스킬 툴팁",
   "index.preview.missions": "추천: 다음에 할 만한 미션",
   "index.preview.vending": "자판기의 판매 목록과 오늘의 아이템",
+  "index.preview.damage": "피해 기록의 세 가지 보기(실시간, 요약, 기록). 협동으로 Saturn과 싸우는 중",
   "index.preview.layers": "레이어 탭: 레이어마다 따로 설정",
   "index.preview.overview": "Three Horns - Valley의 지도와 마커. 왼쪽에 패널, 오른쪽에 아이템 카드",
   "index.map": "지도에는 무엇이 나오나요?",

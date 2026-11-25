@@ -33,6 +33,7 @@ export default {
   "index.preview.skills": "El árbol de habilidades de un jugador, con la descripción de una habilidad",
   "index.preview.missions": "Mejores: las misiones que conviene hacer ahora",
   "index.preview.vending": "El stock de una máquina expendedora, su objeto del día",
+  "index.preview.damage": "Las tres vistas del registro de daño, En directo, Resumen y Registro, en un combate cooperativo contra Saturn",
   "index.preview.layers": "La pestaña Capas: cada capa con sus propios ajustes",
   "index.preview.overview": "El mapa de Three Horns - Valley con sus marcadores, el panel a la izquierda y la ficha de un objeto a la derecha",
   "index.map": "¿Qué hay en el mapa?",

@@ -33,6 +33,7 @@ export default {
   "index.preview.skills": "玩家的技能樹，以及一項技能的提示",
   "index.preview.missions": "目前最佳：接下來值得做的任務",
   "index.preview.vending": "販賣機的庫存與今日物品",
+  "index.preview.damage": "傷害記錄的三種檢視(即時、回顧、記錄)，合作對戰 Saturn",
   "index.preview.layers": "圖層分頁：每個圖層都有自己的設定",
   "index.preview.overview": "Three Horns - Valley 的地圖與標記，左側是面板，右側是物品卡片",
   "index.map": "地圖上有什麼？",

@@ -33,6 +33,7 @@ export default {
   "index.preview.skills": "L'arbre de compétences d'un joueur, avec l'infobulle d'une compétence",
   "index.preview.missions": "Les missions les plus rentables à faire ensuite",
   "index.preview.vending": "Le stock d'un distributeur et son objet du jour",
+  "index.preview.damage": "Les trois vues du journal des dégâts, En direct, Récap et Journal, dans un combat en coop contre Saturn",
   "index.preview.layers": "L'onglet Calques : chaque calque avec ses propres réglages",
   "index.preview.overview": "La carte de Three Horns - Valley et ses marqueurs, le panneau à gauche et la fiche d'un objet à droite",
   "index.map": "Qu'y a-t-il sur la carte ?",
