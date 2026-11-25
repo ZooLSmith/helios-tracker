@@ -554,9 +554,11 @@ kbd { padding: .05em .4em; background: var(--control); border: 1px solid var(--p
 /* the home's link to the questionnaire, under "Where to view it" */
 .more-link { margin: -.4rem 0 1.4rem; font-weight: 600; }
 
-/* ---- translations (js/i18n.js): the page shows once its text is in (html.i18n) - or after 2 s whatever happens,
-   so a script that failed still leaves the frame; a key whose translation is empty is hidden ---- */
-html.js:not(.i18n) body { visibility: hidden; animation: i18n-late 0s 2s forwards; }
+/* ---- translations (js/i18n.js): the HTML already holds the English, so only a page about to switch to another
+   language waits for its text (html.i18n-wait, set in each page's head) - or 2 s whatever happens, so a script that
+   failed still leaves the frame. English visitors and search engines get the page at once. A key whose
+   translation is empty is hidden ---- */
+html.i18n-wait:not(.i18n) body { visibility: hidden; animation: i18n-late 0s 2s forwards; }
 @keyframes i18n-late { to { visibility: visible; } }
 .i18n-empty { display: none !important; }
 

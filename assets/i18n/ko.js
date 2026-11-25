@@ -21,7 +21,7 @@ export default {
   "nav.share": "접속",
   "nav.troubleshooting": "문제 해결",
   "foot.legal": "Helios Tracker는 팬이 만든 모드로, Gearbox Software나 2K가 만들거나 보증한 것이 아닙니다. Borderlands와 그 명칭은 해당 회사의 소유입니다.",
-  "foot.by": "제작: <a href=\"https://www.zoolsmith.com\">ZooL Smith</a>",
+  "foot.by": "제작: <a href=\"https://zoolsmith.com\">ZooL Smith</a>",
 
   // ---- index.html ----
   "index.title": "Helios Tracker | Borderlands를 위한 실시간 지도",

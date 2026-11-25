@@ -21,7 +21,7 @@ export default {
   "nav.share": "Accesso",
   "nav.troubleshooting": "Assistenza",
   "foot.legal": "Helios Tracker è una mod amatoriale, non realizzata né approvata da Gearbox Software o 2K. Borderlands e i suoi nomi appartengono a loro.",
-  "foot.by": "Creato da <a href=\"https://www.zoolsmith.com\">ZooL Smith</a>",
+  "foot.by": "Creato da <a href=\"https://zoolsmith.com\">ZooL Smith</a>",
 
   // ---- index.html ----
   "index.title": "Helios Tracker | Una mappa in diretta per Borderlands",

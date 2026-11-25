@@ -21,7 +21,7 @@ export default {
   "nav.share": "開啟方式",
   "nav.troubleshooting": "疑難排解",
   "foot.legal": "Helios Tracker 是玩家自製的模組，並非由 Gearbox Software 或 2K 製作或認可。Borderlands 及其名稱屬於他們所有。",
-  "foot.by": "製作：<a href=\"https://www.zoolsmith.com\">ZooL Smith</a>",
+  "foot.by": "製作：<a href=\"https://zoolsmith.com\">ZooL Smith</a>",
 
   // ---- index.html ----
   "index.title": "Helios Tracker | Borderlands 的即時地圖",

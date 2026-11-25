@@ -21,7 +21,7 @@ export default {
   "nav.share": "アクセス",
   "nav.troubleshooting": "トラブルシューティング",
   "foot.legal": "Helios Tracker はファンが作った MOD で、Gearbox Software および 2K が作成・承認したものではありません。Borderlands とその名称は両社に帰属します。",
-  "foot.by": "制作：<a href=\"https://www.zoolsmith.com\">ZooL Smith</a>",
+  "foot.by": "制作：<a href=\"https://zoolsmith.com\">ZooL Smith</a>",
 
   // ---- index.html ----
   "index.title": "Helios Tracker | Borderlands のライブマップ",

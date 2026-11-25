@@ -22,7 +22,7 @@ export default {
   "nav.share": "Access",
   "nav.troubleshooting": "Troubleshooting",
   "foot.legal": "Helios Tracker is a fan-made mod, not made or endorsed by Gearbox Software or 2K. Borderlands and its names belong to them.",
-  "foot.by": "Made by <a href=\"https://www.zoolsmith.com\">ZooL Smith</a>",
+  "foot.by": "Made by <a href=\"https://zoolsmith.com\">ZooL Smith</a>",
 
   // ---- index.html ----
   "index.title": "Helios Tracker | A live map for Borderlands",
