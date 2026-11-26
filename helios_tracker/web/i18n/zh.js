@@ -7,6 +7,8 @@ export default {
   "status.live": "即時",
   "status.bad": "已中斷",
   "status.paused": "遊戲暫停",
+  "viewers.title": "其他裝置觀看中：{n}",
+  "viewers.unknown": "未知位址（通道）",
   "panel.collapse": "收合",
 
   "msg.connecting": "正在連線到遊戲…",

@@ -8,7 +8,8 @@ the Hub, the server threads only read them.
     GET /             the page (web/index.html; every file is read from disk on each request)
     GET /<path>.js|css|png|svg|woff2   its modules / stylesheets / images / fonts under web/ (js/, js/ui/, i18n/,
                              css/, img/, fonts/: the title's "H", ours)
-    GET /events       SSE stream: "level", "state" (what moves), "pawninfo", "pickups", "objects", "players"... events,
+    GET /events       SSE stream: "level", "state" (what moves), "pawninfo", "pickups", "objects", "players"... events ("viewers":
+                      the pages open from other devices - their addresses blanked but for this PC's localhost page, ?viewers=1),
                       each the latest JSON - record channels only what changed since the page's version (Hub); event
                       channels ("damage") the batches since the page's last one
     GET /damage?since=<seq>  an event channel's history (the damage log): its definitions, then its batches after seq
@@ -20,11 +21,12 @@ the Hub, the server threads only read them.
     GET /texture/<path>.png  an always-loaded texture by its object path (a pickup's own icon: gameicons)
 """
 
+import ipaddress
 import json
 import re
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -45,6 +47,16 @@ SCAN_WAIT = 30.0  # s a font / icon request waits for the game's files to be rea
 # ones - and pages on this PC (localhost, 127.0.0.1, any port: a local preview of the site)
 SITE_ORIGINS = ("https://helios-tracker.zoolsmith.com", "https://zoolsmith.github.io")  # (the site: its domain, GitHub's own address)
 LOCAL_ORIGIN = re.compile(r"http://(?:localhost|127\.0\.0\.1)(?::\d+)?")
+# The pages open from other devices (ui/viewers.js: the page counts them): a page behind a proxy / tunnel (cloudflared)
+# connects from 127.0.0.1 - its own address in these headers (the first one found, its first address; none: "", unknown).
+# This PC's own pages are left out: no forwarding, and a loopback address with a localhost Host, or the server's own
+# address (its LAN one). Every page gets the list (its number shown); only this PC's localhost page, asking for them
+# (/events?viewers=1), gets the addresses - any other page gets them blanked (MASKED: a tunnel's viewers never see
+# each other's)
+FORWARDED = ("CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP")
+LOCAL_HOST = re.compile(r"(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?")
+MASKED = frozenset({"viewers"})
+WANTS_VIEWERS = re.compile(r"(?:^|&)viewers=1(?:&|$)")
 KEEPALIVE = 10.0  # s between SSE comments when nothing changes (detects closed tabs)
 
 
@@ -233,10 +245,31 @@ class Hub:
         self.fonts: dict[str, bytes] | None = None  # the game's fonts by slug (None: not extracted yet)
         self.closed = False
         self.clients = 0  # open SSE streams: the collector does nothing while there are none
+        self._viewers: dict[int, str] = {}  # each open stream from another device: its address (join's token -> address)
+        self._viewer_token = 0
 
-    def connected(self, delta: int) -> None:
+    def join(self, address: str | None) -> int:
+        """A page's stream opened from `address` (None: this PC's own page - counted in clients only): its token (for
+        leave)."""
         with self._cond:
-            self.clients += delta
+            self.clients += 1
+            self._viewer_token += 1
+            if address is not None:
+                self._viewers[self._viewer_token] = address
+                self._viewers_changed()
+            return self._viewer_token
+
+    def leave(self, token: int) -> None:
+        with self._cond:
+            self.clients -= 1
+            if self._viewers.pop(token, None) is not None:
+                self._viewers_changed()
+
+    def _viewers_changed(self) -> None:
+        """The "viewers" channel: the pages open from other devices, [[address, pages], ...] (the page counts them)."""
+        ips = sorted(Counter(self._viewers.values()).items())
+        self._channels["viewers"] = (self._channels.get("viewers", (0, ""))[0] + 1, json.dumps({"ips": ips}, separators=_SEP))
+        self._cond.notify_all()
 
     def publish(self, channel: str, payload: str) -> None:
         with self._cond:
@@ -436,7 +469,10 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         seen: dict[str, int] = {}
-        hub.connected(1)
+        address, local, mine = self._viewer()
+        query = self.path.split("?", 1)[1] if "?" in self.path else ""
+        local = local and WANTS_VIEWERS.search(query) is not None  # (MASKED: asked for, by this PC's localhost page)
+        token = hub.join(None if mine else address)
         try:
             while not hub.closed:
                 updates = hub.wait(seen, KEEPALIVE)
@@ -446,6 +482,8 @@ class _Handler(BaseHTTPRequestHandler):
                     self.wfile.write(b": keepalive\n\n")
                 sent = 0
                 for channel, payload in updates:
+                    if channel in MASKED and not local:
+                        payload = _masked(payload)
                     data = f"event: {channel}\ndata: {payload}\n\n".encode()
                     sent += len(data)
                     self.wfile.write(data)
@@ -453,7 +491,28 @@ class _Handler(BaseHTTPRequestHandler):
                 if sent:
                     FRAMES.server_work("write", 0.0, sent)  # (the bytes; the write itself waits without the GIL)
         finally:
-            hub.connected(-1)
+            hub.leave(token)
+
+    def _viewer(self) -> tuple[str, bool, bool]:
+        """The page's address (a proxy's forwarded one: FORWARDED - "" if it passes none), whether it's this PC's
+        localhost page (MASKED: gets the addresses) and whether it's this PC's own (left out of the list)."""
+        for header in FORWARDED:
+            if forwarded := self.headers.get(header, "").split(",")[0].strip():
+                return forwarded, False, False
+        address = self.client_address[0]
+        try:
+            loopback = ipaddress.ip_address(address).is_loopback
+        except ValueError:
+            loopback = False
+        if loopback:
+            local = LOCAL_HOST.fullmatch(self.headers.get("Host", "")) is not None
+            return ("127.0.0.1" if local else ""), local, local  # (another Host: a tunnel passing no address)
+        return address, False, address == self.connection.getsockname()[0]  # (this PC through its LAN address)
+
+
+def _masked(payload: str) -> str:
+    """The "viewers" list without its addresses (a page not on localhost: it counts them, never sees them)."""
+    return json.dumps({"ips": [["", pages] for _, pages in json.loads(payload)["ips"]]}, separators=_SEP)
 
 
 class TrackerServer(ThreadingHTTPServer):

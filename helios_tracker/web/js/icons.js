@@ -32,6 +32,8 @@ const ICONS = {
   foldExpand: `<path d="M3.2 4.4 6 1.8l2.8 2.6M3.2 7.6 6 10.2l2.8-2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   chevronRight: `<path d="M4.6 3.2 7.4 6 4.6 8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   compass: `<path d="M3.5 7.4 6 4.3 8.5 7.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`, // an angle (a chevron), north up (the compass: its N orbits it)
+  viewers: `<circle cx="6" cy="3.9" r="2.3" fill="currentColor"/>` + // the pages open (bottom left): a person
+    `<path d="M1.6 10.8a4.4 4.4 0 0 1 8.8 0Z" fill="currentColor"/>`,
   tune: `<path d="M1.8 3.6h8.4M1.8 8.4h8.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>` + // settings: two sliders
     `<circle cx="4.4" cy="3.6" r="1.5" fill="currentColor"/><circle cx="7.6" cy="8.4" r="1.5" fill="currentColor"/>`,
 };

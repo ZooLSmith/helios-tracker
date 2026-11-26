@@ -7,6 +7,8 @@ export default {
   "status.live": "ライブ",
   "status.bad": "切断",
   "status.paused": "一時停止中",
+  "viewers.title": "他のデバイスから閲覧中: {n}",
+  "viewers.unknown": "不明なアドレス（トンネル）",
   "panel.collapse": "たたむ",
 
   "msg.connecting": "ゲームに接続中…",

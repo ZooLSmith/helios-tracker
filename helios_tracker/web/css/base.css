@@ -281,6 +281,13 @@ canvas.dragging { cursor: grabbing; }
    warning: the connection's fine) */
 #status.paused i { width: 10px; height: 11px; border-radius: 0; background: linear-gradient(90deg, var(--accent) 0 35%,
   transparent 35% 65%, var(--accent) 65%); }
+/* the pages open on the map (ui/viewers.js): bottom left, the panels' look, small - under the drawer (3); hidden while
+   disconnected (the status says it). Its tooltip: the addresses (this PC's page) */
+#viewers { position: fixed; left: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 5px;
+  color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; background: var(--panel);
+  border: 1px solid var(--panel-edge); border-radius: 6px; padding: 4px 8px; backdrop-filter: blur(4px);
+  zoom: var(--ui-zoom, 1); cursor: default; }
+#viewers[hidden], body:has(#status.bad) #viewers { display: none; }
 /* the world X / Y under the cursor: by it, above and right (the hover tooltip goes below: tooltip.js placeCoords) -
    never under the drawer; outlined like the map's labels, the map behind it */
 #coords { position: fixed; left: 0; top: 0; color: var(--dim); font-size: 11px; white-space: nowrap;

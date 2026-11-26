@@ -17,6 +17,7 @@ import { renderLayers } from "./layers.js";
 import { renderMission } from "./mission.js";
 import { patternTiming, renderPlayers } from "./players.js";
 import { refreshStatus } from "./status.js";
+import { renderViewers } from "./viewers.js";
 
 const MOTIONS = [0, 5, 10, 15, 20, 30, 60, "smooth"];
 
@@ -159,7 +160,7 @@ export function initPanel() {
   keepBox.onchange = () => { settings.view.keepHits = keepMinutes(keepBox.value); saveSettings(); damageInfoChanged(); invalidate(); };
 
   const langBox = $("lang");
-  languageRenders = () => { renderThemes(); renderKeep(); damageInfoChanged(); refreshStatus(); renderLevel(); renderPlayers(); renderTargets(); renderMotion(); renderLayers(); renderInspector(); renderMission(); invalidate(); };
+  languageRenders = () => { renderThemes(); renderKeep(); damageInfoChanged(); refreshStatus(); renderViewers(); renderLevel(); renderPlayers(); renderTargets(); renderMotion(); renderLayers(); renderInspector(); renderMission(); invalidate(); };
   langBox.innerHTML = `<option value="auto" data-i18n="lang.auto"></option>` +
     Object.keys(CATALOG).map((c) => `<option value="${c}">${esc(CATALOG[c]["lang.name"] || c)}</option>`).join("");
   langBox.value = CATALOG[langPref] ? langPref : "auto";

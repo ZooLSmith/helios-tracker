@@ -2862,7 +2862,7 @@ def check_helios_tracker() -> None:  # noqa: PLR0915
         res.read()
         assert res.status == 404, res.status
         sse = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
-        sse.request("GET", "/events")
+        sse.request("GET", "/events?viewers=1")  # (this PC's localhost page: it asks for the pages open - ui/viewers.js)
         res = sse.getresponse()
         assert res.headers["Content-Type"] == "text/event-stream", res.headers
         events = set()
@@ -2870,9 +2870,41 @@ def check_helios_tracker() -> None:  # noqa: PLR0915
             line = res.fp.readline().decode()
             if line.startswith("event: "):
                 events.add(line[7:].strip())
-        # ("damage": the damage log's event channel - the level's mark in it: a new page told to catch up)
+        # ("damage": the damage log's event channel - the level's mark in it: a new page told to catch up; no "viewers":
+        # this PC's own page isn't listed)
         assert events == {"level", "state", "objects", "players", "missions", "missiondefs", "missionlog", "areas", "shops",
                           "shoptimer", "lootpools", "pickups", "pawninfo", "items", "damage"}, events
+        # the pages open from other devices (ui/viewers.js counts them): a page through a tunnel is listed by its
+        # forwarded address (not the tunnel's 127.0.0.1) - "" when the tunnel passes none; every page gets the list (its
+        # number), only this PC's localhost page the addresses - one through a tunnel asking for them gets them blanked
+        viewer_conn = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
+        viewer_conn.request("GET", "/events?viewers=1", headers={"X-Forwarded-For": "203.0.113.7, 10.0.0.1"})
+        viewer_res = viewer_conn.getresponse()
+        viewer_seen: dict[str, str] = {}
+        viewer_event = ""
+        while len(viewer_seen) < 16:
+            viewer_line = viewer_res.fp.readline().decode()
+            if viewer_line.startswith("event: "):
+                viewer_event = viewer_line[7:].strip()
+            elif viewer_line.startswith("data: "):
+                viewer_seen[viewer_event] = viewer_line[6:].strip()
+        assert json.loads(viewer_seen["viewers"]) == {"ips": [["", 1]]}, viewer_seen
+        viewer_bare = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
+        viewer_bare.request("GET", "/events?viewers=1", headers={"Host": "map.example.com"})
+        viewer_bare.getresponse()
+        viewer_local_ips = None
+        viewer_dbg = []
+        while viewer_local_ips is None or len(viewer_local_ips["ips"]) < 2:
+            try:
+                viewer_line = res.fp.readline().decode()
+            except TimeoutError:
+                raise AssertionError((viewer_dbg[-12:], hub._viewers, viewer_local_ips))
+            viewer_dbg.append(viewer_line[:120])
+            if viewer_line == "event: viewers\n":
+                viewer_local_ips = json.loads(res.fp.readline().decode()[6:])
+        assert viewer_local_ips == {"ips": [["", 1], ["203.0.113.7", 1]]}, viewer_local_ips
+        viewer_conn.close()
+        viewer_bare.close()
         # CORS: the project's site (its /live/ page) and local pages may read, any other site not - files and the stream
         for cors_origin, cors_ok in (("https://helios-tracker.zoolsmith.com", True), ("https://zoolsmith.github.io", True), ("http://127.0.0.1:8931", True),
                                      ("http://localhost", True), ("https://evil.example", False), ("", False)):

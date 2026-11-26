@@ -7,6 +7,8 @@ export default {
   "status.live": "실시간",
   "status.bad": "연결 끊김",
   "status.paused": "게임 일시정지",
+  "viewers.title": "다른 기기에서 보는 중: {n}",
+  "viewers.unknown": "알 수 없는 주소 (터널)",
   "panel.collapse": "접기",
 
   "msg.connecting": "게임에 연결 중…",

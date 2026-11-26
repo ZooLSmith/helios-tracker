@@ -250,6 +250,8 @@ button.act:hover { border-color: var(--accent); }
 .dmtag.kill, .dmtag.down { color: var(--bad); }
 .dmrow.kill .dmamt { color: var(--bad); }
 .dmrow.ev .dmwho { color: var(--dim); }
+/* the pages open (base.css #viewers, bottom left): the panel ends above it */
+@media (min-width: 521px) { body:has(#viewers:not([hidden])) #panel { max-height: calc(100% - 60px); } }
 @media (max-width: 520px) {
   #panel { width: calc(100% - 24px); max-height: 45%; }
 }

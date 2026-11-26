@@ -7,6 +7,8 @@ export default {
   "status.live": "Live",
   "status.bad": "Getrennt",
   "status.paused": "Spiel pausiert",
+  "viewers.title": "Von anderen Geräten: {n}",
+  "viewers.unknown": "Unbekannte Adresse (ein Tunnel)",
   "panel.collapse": "Einklappen",
 
   "msg.connecting": "Verbinde mit dem Spiel…",

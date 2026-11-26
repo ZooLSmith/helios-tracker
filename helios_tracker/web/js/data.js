@@ -21,12 +21,14 @@ import { renderShops, renderShopsView } from "./ui/shops.js";
 import { patternTiming, renderPlayers } from "./ui/players.js";
 import { renderLayers } from "./ui/layers.js";
 import { isLive, setMessage, setPaused, setStatus } from "./ui/status.js";
+import { onViewers, viewersWanted } from "./ui/viewers.js";
 
 const RETRY_MS = 2000; // lost the game: how often to check whether it's back
 
 export function connect() {
   for (const k of Object.keys(stores)) delete stores[k]; // (a new stream: every record channel starts whole)
-  const es = new EventSource("/events");
+  // (the pages open from other devices: asked for on this PC's localhost page only - ui/viewers.js)
+  const es = new EventSource(viewersWanted() ? "/events?viewers=1" : "/events");
   es.onopen = () => setStatus("live", "status.live");
   // Lost the connection (game closed, mod reloaded, server restarted): no half-stale reconnect -
   // wait until the server answers again, then reload the page (a plain F5: fresh state and code)
@@ -63,6 +65,7 @@ export function connect() {
   onRecords("pickups", "pickups", onPickups);
   onRecords("pawninfo", "pawns", onPawnInfo);
   on("damage", onDamage); // (an event channel: its own feed - damage/feed.js)
+  on("viewers", onViewers); // the pages open from other devices (bottom left)
 }
 
 // The damage log: its batches into the store (the Info tab's section and the panels read it, from the frames)

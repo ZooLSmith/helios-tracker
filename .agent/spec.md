@@ -377,6 +377,14 @@ bottom-left message).
   (`pawn.Controller.PlayerSkillTree`); falls back to `pawn.Weapon` when there's no InvManager. Seen in game
   solo, as a co-op host and client (what each has: notes "Player inspection, co-op client / host").
 - The collector does nothing but follow the level while no page is connected (`Hub.clients`).
+- **Pages open from other devices** (bottom left, `ui/viewers.js`): a list, never a number (the user): "viewers" =
+  `[[address, pages], ...]` (`Hub.join` / `leave`), the page adds them up - every page shows the number, hidden at 0.
+  The addresses (its tooltip) on this PC's localhost page only (the user): the page asks only on a localhost URL
+  (`/events?viewers=1`), the server sends them only to a request from this PC's localhost page (loopback, a localhost
+  Host, no forwarding header); any other page gets them blanked (`server.py` `MASKED`). This PC's own pages are left out (loopback with a localhost Host, or
+  the server's own LAN address). A page behind a tunnel / proxy is listed by its
+  forwarded address (`CF-Connecting-IP`, `X-Forwarded-For`...), not the tunnel's 127.0.0.1 - "" (shown "unknown") when
+  it passes none. A closed tab leaves within the stream's keepalive (10 s).
 - `script.py`: an optional PowerShell script runs while the server runs (e.g. a tunnel for sharing the map on
   stream): `autoexec.ps1` in the data folder (`paths.DATA`: `sdk_mods/.helios_tracker/`, whichever the install). It gets
   `HELIOS_PORT`, runs hidden, and its output goes to `autoexec.log` beside it. It sits in a kill-on-close job object: server stop, port / LAN

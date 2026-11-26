@@ -7,6 +7,8 @@ export default {
   "status.live": "В эфире",
   "status.bad": "Отключено",
   "status.paused": "Игра на паузе",
+  "viewers.title": "С других устройств: {n}",
+  "viewers.unknown": "Неизвестный адрес (туннель)",
   "panel.collapse": "Свернуть",
 
   "msg.connecting": "Подключение к игре…",

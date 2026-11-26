@@ -8,6 +8,8 @@ export default {
   "status.live": "Live",
   "status.bad": "Disconnected",
   "status.paused": "Game paused",
+  "viewers.title": "Watching from other devices: {n}",
+  "viewers.unknown": "Unknown address (a tunnel)",
   "panel.collapse": "Collapse",
 
   "msg.connecting": "Connecting to the game…",
