@@ -3,18 +3,12 @@
 // The map textures are cut out already (transparent outside the playable area, no baked background
 // - checked on the game's files): background 0 % leaves only the level's shape, and the page itself
 // transparent (OBS shows the scene through; a normal browser tab never does).
-import { settings } from "./settings.js";
-
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
-// Each setting's range, % (the panels never fully clear: their text needs something behind it)
-export const LOOK_RANGES = { bgOpacity: [0, 100], mapOpacity: [0, 100], panelOpacity: [20, 100], uiScale: [70, 200],
-  markerScale: [50, 200] };
-const DEFAULTS = { bgOpacity: 100, mapOpacity: 100, panelOpacity: 90, uiScale: 100, markerScale: 100 };
+import { inRange, settings } from "./settings.js";
 
 /** The settings, clamped to their ranges: { bg, map, panel, ui, marker } in % (marker: every map
  *  marker's size - on top of its layer's own - with its label, bars, rings). */
 export function look() {
-  const v = (key) => clamp(settings.view[key] ?? DEFAULTS[key], ...LOOK_RANGES[key]);
+  const v = (key) => Math.round(inRange(key, settings.view[key])); // (settings.js RANGES: the panels never fully clear)
   return { bg: v("bgOpacity"), map: v("mapOpacity"), panel: v("panelOpacity"), ui: v("uiScale"), marker: v("markerScale") };
 }
 

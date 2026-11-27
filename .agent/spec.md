@@ -293,24 +293,29 @@ bottom-left message).
   clear of the notch / home bar, its close button back to the map; room under its content while the status shows (the
   game paused, the connection lost); the mission list's filters always unfolded (their chevron gone); the left panel
   keeps the top 45 %.
-- **Settings tab**, grouped by what it changes: **Who** (host / a player, saved by name) + Follow (F) / Rotate (R: map
-  turns to their heading; only while following, greyed out otherwise) / Lower (a slider, `view.followLow`, 0-90 % of
-  the free area's half-height: the followed player that far below its centre - drive-mode style, more seen ahead with
-  Rotate; grayed out like Rotate) - the Fit map button gone (the 0 key still fits it); **Map**: Colours (the theme's tint,
-  or the game's blue whatever the theme: `view.mapColors`), Smooth (a checkbox, `view.smoothMap`, on by default: the map
+- **Settings tab** (built from ui/panel.js `GROUPS`: a tab of its own per group - Who, Map, Panels, Perf (short names, the user) -, the
+  last picked kept (`ui.settingsTab`), a row per setting - its label left, its box /
+  value / choices right, a slider or a list under them, full width; a row needing a box indented under it, hidden while
+  it's off (the user: not grayed out); the sliders' ranges settings.js `RANGES`, their one place; the controls' hint in the Map heading's tooltip, no text at the bottom), grouped by what
+  it changes: **Who** (host / a player, saved by name) + Follow (F) / Rotate (R: map
+  turns to their heading; only while following, hidden otherwise) / Lower (a slider, `view.followLow`, 0-90 % of
+  the free area's half-height: the followed player that far below its centre - drive-mode style, more seen ahead - only with
+  Rotate (the user: without the turn, "below" isn't "behind"), under it, hidden without it) - the Fit map button gone (the 0 key still fits it); **Map**: Colours (the theme's tint,
+  or the game's blue whatever the theme: `view.mapColors`), Filtered (was Smooth: a checkbox, `view.smoothMap`, on by default: the map
   images smoothed at any zoom; off, their texels as squares - zoomed out, thin lines dropped; the fog follows;
-  better upscalers tried and dropped: design.md), Background / Map opacity (`look.js`; 0 % background: in OBS
-  via its browser source's "Interact"), Markers 50-200 % (every marker, its label and bars - times its layer's Size),
+  better upscalers tried and dropped: design.md), Map opacity (`look.js`; Background - its own: 0 % for OBS, via its browser source's
+  "Interact" - in Perf, the user's place for it), Markers 50-200 % (every marker, its label and bars - times its layer's Size),
   Tilt (T - was 3: `view.threeD` - was "3D view"; the map tilted by an orthographic camera, `view.tilt3d` 0-80 deg, markers
   lifted by their height above the map's plane - the tracked player's height, the tooltips' "x m above / below" origin
   (nobody tracked: the level's typical ground, the median height of its objects) - with a stem down to it; quest areas as ellipses on the plane; toScreen(mx, my, h), toMap on the plane: pan / zoom / clicks
   / coordinates / the fog unchanged. The floors / walls from the level's collision were tried and parked on the
   `experimental/map_3d` branch, local: design.md), Coordinates (C: was "Show coordinates"), Heights (a slider,
-  `view.heightScale`, 0-200 %: the tilted view's heights stretched - floors apart - or flattened, view.js heightK; grayed
-  out without Tilt); **Panels**: Theme (ECHO-2 - the
+  `view.heightScale`, 0-200 %: the tilted view's heights stretched - floors apart - or flattened, view.js heightK; hidden
+  without Tilt); **Panels**: Theme (ECHO-2 - the
   default, id "default" -, Hyperion, Vladof, Dahl, Eridian:
   `css/themes.css` sets base.css's tokens under `<html data-theme>`; the canvas' colours read again on a change), their
-  opacity, their size 70-200 %; **Refresh rate** (was "Movement": the page's redraws - markers, bars, their patterns):
+  opacity, their size 70-200 %; Language there too; **Perf** (what the page costs: Refresh rate, Keep hits for - shown with the damage
+  log); **Refresh rate** (was "Movement": the page's redraws - markers, bars, their patterns):
   game updates only (the mod sends its rate, `hz`), a fps cap (default 30), or smooth; **Language**.
   A theme also sets the map images' tint (`--map-filter`: a CSS filter, the game's maps always the same blue - drawn
   through a tinted copy per image, `draw.js` mapCanvas; the fog of war's blob too, its bluer blue first turned onto the

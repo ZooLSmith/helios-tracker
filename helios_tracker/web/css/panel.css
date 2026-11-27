@@ -20,7 +20,19 @@
 #panel > .body > .ptab.on { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
 .ptab > * { flex: none; }
 /* (the rows reach 4 px past the content on each side, for their hover: room for them, the scrollbar on the right) */
-.ptab > .pscroll { flex: 0 1 auto; min-height: 0; overflow: auto; padding: 0 8px 10px 4px; margin: 0 -8px 0 -4px; }
+.ptab > .pscroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto; padding: 0 4px 10px; margin: 0 -10px; }
+/* (its scrollbar's room kept on both sides - both-edges, below: whatever a browser's scrollbar width - Firefox's thin
+   one is wider than Chrome's 6 px -, each side's room + 4 px padding = the 10 px it reaches out: the content's edges
+   where the panel's are, both sides even) */
+/* (no sideways scroll: the rows reach 4 px past the content for their hover - Firefox's thin scrollbar, wider than
+   Chrome's 6 px, took more than the padding left them and the Info tab scrolled sideways) */
+/* its scrollbar as the damage log's (drawer.css): its room kept (6 px: the rows don't move when it comes), shown on
+   hover only (base.css: a variable - Chrome repaints it) */
+.ptab > .pscroll { scrollbar-gutter: stable both-edges; }
+.ptab > .pscroll:not(:hover) { --scroll-thumb: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  .ptab > .pscroll:not(:hover) { scrollbar-color: transparent transparent; }
+}
 .pscroll > h3:first-child { margin-top: 6px; }
 .head { display: flex; align-items: center; gap: 8px; }
 .title { font-weight: 700; letter-spacing: .12em; font-size: 12px; flex: 1; }
@@ -66,9 +78,6 @@ label.row.cset { gap: 6px; }
 .cset select { width: auto; padding: 1px 4px; font-size: 12px; margin-left: auto; }
 .cset input[type="range"] { width: 72px; margin: 0; accent-color: var(--accent); }
 .cset .cval { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
-#keepHitsVal { width: 52px; white-space: nowrap; } /* "120 min" (Min. / 分鐘): wider than a % - it ran past the panel */
-#keepHitsRow { flex-wrap: nowrap; }
-#keepHitsRow .clabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* (a long label shrinks, not the panel) */
 label.cset { cursor: pointer; } /* a title + checkbox row (Smooth): the title toggles it too */
 .cset input[type="checkbox"] { margin: 0; accent-color: var(--accent); cursor: pointer; }
 .seg { display: flex; margin-left: auto; border: 1px solid var(--panel-edge); border-radius: 4px; overflow: hidden; }
@@ -80,8 +89,49 @@ select, button.act { width: 100%; background: var(--control); color: var(--text)
   border-radius: 4px; padding: 4px 6px; font: inherit; }
 button.act { cursor: pointer; margin-top: 6px; }
 .btnrow { display: flex; gap: 6px; margin: 4px 0 6px; }
-.checkrow { display: flex; gap: 12px; margin-top: 4px; }
-.checkrow label.row { flex: 1; }
+/* The Settings tab (ui/panel.js GROUPS): a tab per group (the skill trees' .stabs, smaller - not segmented: it clashed
+   with the rows' own choices, the user), a row per setting - its label on the left, its box / value / choices on the right; a slider and a list
+   under them, the whole width */
+#setTabs { margin: 4px -12px 2px; padding: 0; } /* (the panel's whole width, as its own tabs) */
+#setTabs button { font-size: 11px; padding: 3px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spage { display: none; padding-top: 4px; }
+.spage.on { display: block; }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 3px;
+  padding: 3px 0; font-size: 12px; }
+.srow .slabel { color: var(--dim); min-width: 0; overflow-wrap: anywhere; }
+label.srow { cursor: pointer; }
+.srow.sbox:has(kbd) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.srow kbd { font: 11.5px/1.2 ui-monospace, Consolas, monospace; color: var(--dim); border: 1px solid var(--panel-edge);
+  border-radius: 3px; padding: 0 3px; }
+.srow input[type="checkbox"] { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.srow .sval { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a slider as the damage log's time window (drawer.css .dmrange): a thin track, its part up to the handle filled in the
+   accent (--f: its share, ui/panel.js fillRange - the handle's middle travels 3 px in from each end), a slim handle */
+.srow input[type="range"] { grid-column: 1 / -1; width: 100%; height: 16px; margin: 0; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 55%, transparent))
+      left center / calc(3px + (100% - 6px) * var(--f, 0)) 6px no-repeat,
+    linear-gradient(var(--control), var(--control)) center / 100% 2px no-repeat; border-radius: 3px; }
+.srow input[type="range"]::-webkit-slider-runnable-track { background: none; height: 16px; }
+.srow input[type="range"]::-moz-range-track { background: none; }
+.srow input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 6px; height: 14px; margin-top: 1px;
+  border-radius: 3px; background: var(--text); box-shadow: 0 0 0 1px var(--panel-edge); cursor: ew-resize; }
+.srow input[type="range"]::-moz-range-thumb { width: 6px; height: 14px; border: 0; border-radius: 3px; background: var(--text);
+  box-shadow: 0 0 0 1px var(--panel-edge); cursor: ew-resize; }
+.srow input[type="range"]:is(:hover, :focus-visible, :active)::-webkit-slider-thumb { background: var(--accent); }
+.srow input[type="range"]:is(:hover, :focus-visible, :active)::-moz-range-thumb { background: var(--accent); }
+.srow input[type="range"]:focus-visible { outline: none; }
+/* disabled: its fill and handle in the dim colour, no hover (nothing to grab) */
+.srow input[type="range"]:disabled { cursor: default;
+  background: linear-gradient(color-mix(in srgb, var(--dim) 40%, transparent), color-mix(in srgb, var(--dim) 40%, transparent))
+      left center / calc(3px + (100% - 6px) * var(--f, 0)) 6px no-repeat,
+    linear-gradient(var(--control), var(--control)) center / 100% 2px no-repeat; }
+.srow input[type="range"]:disabled::-webkit-slider-thumb { background: var(--dim); box-shadow: none; cursor: default; }
+.srow input[type="range"]:disabled::-moz-range-thumb { background: var(--dim); box-shadow: none; cursor: default; }
+.srow select { grid-column: 1 / -1; margin: 0; }
+.srow .seg { margin-left: 0; }
+/* under the box it needs (--depth: under one that needs another - Lower under Rotate under Follow) */
+.srow.ssub { margin-left: calc(4px + (var(--depth, 1) - 1) * 12px); padding-left: 8px; border-left: 2px solid var(--panel-edge); }
 .btnrow button.act { flex: 1; margin-top: 0; }
 button.act:hover { border-color: var(--accent); }
 .hint { color: var(--dim); font-size: 11px; margin-top: 10px; }

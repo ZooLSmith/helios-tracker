@@ -6,9 +6,15 @@
 // Loading validates every value against the defaults (unknown / invalid ones are dropped), so the
 // shape can change without breaking saved settings. Never throws: private mode, blocked storage
 // or Node (the offline check) just get the defaults.
+import { KEEP } from "./damage/store.js";
 import { LAYERS, LAYER_SETTINGS } from "./model.js";
 
 const KEY = "helios.settings";
+
+// The view's numbers (the Settings tab's sliders): [min, max, step] - their one place (the sliders: ui/panel.js; where
+// they're read, clamped through inRange: look.js, view.js; Keep hits for: damage/store.js KEEP, its own)
+export const RANGES = { followLow: [0, 90, 5], heightScale: [0, 200, 5], bgOpacity: [0, 100, 5], mapOpacity: [0, 100, 5],
+  markerScale: [50, 200, 10], panelOpacity: [20, 100, 5], uiScale: [70, 200, 10], keepHits: [KEEP.min, KEEP.max, 1] };
 
 export function layerDefaults(layer) {
   const out = layer.toggle === false ? {} : { on: layer.on };
@@ -43,7 +49,7 @@ export function defaults() {
       // the map images smoothed at any zoom (the canvas' bilinear: draw.js); off, its texels as squares - zoomed out,
       // thin lines dropped
       smoothMap: true,
-      keepHits: 30, // the damage log's hits kept on the page, minutes (damage/store.js KEEP_CHOICES; its totals: the session)
+      keepHits: KEEP.def, // the damage log's hits kept on the page, minutes (damage/store.js KEEP; its totals: the session)
     },
     ui: { lang: "auto", panelTab: "info", inspectorTab: "info", openLayers: [], closedGroups: [], showLockedMissions: false,
       missionGroup: "chain", missionGoal: "xp",
@@ -52,6 +58,7 @@ export function defaults() {
       missionFold: "filters", damageFold: "filters",
       panelCollapsed: false, // the left panel folded (its title row and the level only)
       closedInfo: [], // the Info tab's sections folded (their data-sec: "mission", "shops", "players")
+      settingsTab: "who", // the Settings tab's own tab: a group of ui/panel.js GROUPS ("who", "map", "panels", "perf")
       shopTab: "weapons", // the vending machines' tab (a machine kind: shops.py KINDS)
       damageTab: "realtime", // the damage log's tab in the drawer: "realtime" / "recap" / "log" (damage/view.js)
       skillTab: 0, // the Skills tab's tree, by its place (0 left, 1 middle, 2 right) - the last picked (ui/skills.js)
@@ -62,6 +69,13 @@ export function defaults() {
       // { k: "damage" } (the damage log)
       drawer: {} },
   };
+}
+
+const VIEW_DEFAULTS = defaults().view;
+/** A view number in its range (RANGES), its default when it isn't a number. */
+export function inRange(key, v) {
+  const [lo, hi] = RANGES[key];
+  return typeof v === "number" && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : VIEW_DEFAULTS[key];
 }
 
 /** A layer setting's value, if valid for its schema (else undefined). */

@@ -2,7 +2,7 @@
 import { $ } from "./dom.js";
 import { largestFreeRect, mapTurn, worldToMap } from "./geo.js";
 import { invalidate, invalidateNow } from "./scheduler.js";
-import { saveSettings, settings } from "./settings.js";
+import { inRange, saveSettings, settings } from "./settings.js";
 import { S, frame, pawnPos, trackedPawn } from "./state.js";
 import { syncOff } from "./ui/panel.js";
 
@@ -101,10 +101,10 @@ export function fit(keepZoom = false) { // keepZoom: only re-centre (a level cha
 }
 
 /** Map's Heights setting (the 3D view's heights stretched): a factor, 1 = as in the world, 0 = flat. */
-export const heightK = () => Math.max(0, Math.min(200, settings.view.heightScale ?? 100)) / 100;
+export const heightK = () => inRange("heightScale", settings.view.heightScale) / 100;
 
 /** Who's Lower setting, % of the free area's half-height (0 = its centre). */
-export const followLow = () => Math.max(0, Math.min(90, +settings.view.followLow || 0));
+export const followLow = () => inRange("followLow", settings.view.followLow);
 
 export function centerOnTarget() {
   const f = frame(), target = trackedPawn(); // the "Who" player, else the host
@@ -114,7 +114,9 @@ export function centerOnTarget() {
   // Eased towards the free area's centre (a panel opening glides the map over, no jump), by time -
   // in the frames the Movement setting draws anyway (never asks for more): "updates only" jumps
   const goal = freeCenter ? { x: freeCenter.x - W / 2, y: freeCenter.y - H / 2 } : { x: 0, y: 0 };
-  goal.y += (freeRect ? freeRect.h : H) / 2 * followLow() / 100; // (Who: Lower - more of the map seen above them)
+  // (Who: Lower - more of the map seen ahead of them; only turned to their heading: what's above them is then ahead -
+  // the user)
+  if (settings.view.rotate) goal.y += (freeRect ? freeRect.h : H) / 2 * followLow() / 100;
   const now = performance.now(), dt = Math.min(0.5, (now - lastGlide) / 1000);
   lastGlide = now;
   const k = settings.view.motion ? 1 - Math.exp(-dt / GLIDE_S) : 1;
@@ -197,6 +199,7 @@ export function resetSpin() {
   if (v.rotate && v.follow) { // the heading turning it: Rotate off (Follow keeps the player where they are)
     v.rotate = false;
     $("rotate").checked = false;
+    syncOff(); // (Lower: only with it)
   }
   v.spin = 0;
   saveSettings();
