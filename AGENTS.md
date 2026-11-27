@@ -8,9 +8,7 @@ The mod itself is the `helios_tracker/` package: read `.agent/spec.md` (the spec
 `.agent/references.md` for the game's layout, installed SDK version, APIs and
 useful links. The Pre-Sequel: `.agent/presequel.md`; Borderlands 1: `.agent/bl1.md`.
 
-Machine paths live in `project.json` (repo root, gitignored; from `project.example.json`): never
-hard-code one. What needs a path names its key; `<game>` in the docs is `game.path`, `<repo>` this
-repo's root.
+`<game>` in the docs is the game's folder, `<repo>` this repo's root.
 
 Helios Tracker draws nothing in game: everything it shows is on the page. The one exception, the user's call: the
 updater speaks through the game's own UI (its dialog box, its bottom-left message - `ui_utils`), never drawn by us.
@@ -24,8 +22,7 @@ how the mod is checked, reloaded, probed, released and published there, the repo
 bl2-helios-tracker/
 ├── AGENTS.md                             # this file (CLAUDE.md: a pointer to it, for Claude Code)
 ├── README.md, LICENSE                    # the public repo's front page; GPL-3.0
-├── .github/workflows/nexus.yml           # each GitHub release uploaded to Nexus Mods
-├── project.example.json                  # template of project.json: this machine's paths
+├── .github/workflows/nexus.yml           # each GitHub release uploaded to Nexus Mods (nexus_readme.txt: its README)
 ├── .agent/                               # everything for agents / devs (never in the mod folder):
 │   ├── spec.md                           #   the mod's spec
 │   ├── notes.md                          #   findings about the game's objects
@@ -35,9 +32,7 @@ bl2-helios-tracker/
 │   ├── bl1.md                            #   the mod in Borderlands 1 (the original): the same
 │   ├── profiles.md                       #   the game profiles: how each game's differences are handled
 │   └── architecture.md                   #   what's wrong beyond the profiles (stalls, caches, modules)
-├── tools/                                # offline_check.py, project.py (reads project.json),
-│                                         # link_mod.py, build_sdkmod.py + use_sdkmod / use_dev.bat,
-│                                         # release.py, fake_release.py (the updater's test server)
+├── tools/build_sdkmod.py                 # builds the .sdkmod (_work/dist/)
 └── helios_tracker/                       # the mod (Python package + web/ page)
     ├── __init__.py                       # builds + registers the mod (build_mod)
     ├── pyproject.toml                    # mod metadata (name, version, authors, description)
@@ -96,9 +91,6 @@ bl2-helios-tracker/
   (Follow, Rotate to their heading), **Map** = how the map is drawn (colours, opacity, markers, 3D view, coordinates),
   **Panels** = the interface. A new option next to the last one added is the trap (the 3D view first landed under Who,
   by Rotate - the user caught it, and not the first time).
-- **offline_check: unique names**: `check_helios_tracker()` is one very long function; a new test
-  block's variables share its scope - reusing a name (`later`, `gun`) broke asserts far below twice.
-  Use specific names (`card_gun`, `later_shot`) and grep before introducing one.
 - Release format: `.sdkmod` = a renamed zip containing `helios_tracker/...`, without the dev files
   (`reload.py`, `.cache/`, logs). Agent / dev docs live at the root, never inside `helios_tracker/`.
 - Edit scripts containing backslash escapes must be written to a file first: shell heredocs (even

@@ -47,11 +47,10 @@ game's is shipped.
 
 ## Development
 
-- `AGENTS.md`: the layout, conventions and workflow (for people and coding agents alike); `.agent/spec.md` the
+- `AGENTS.md`: the layout and conventions (for people and coding agents alike); `.agent/spec.md` the
   spec, `.agent/notes.md` the findings about the game's objects.
-- `project.json` (from `project.example.json`): your machine's paths. `python tools/link_mod.py` links the mod into
-  the game's `sdk_mods` (edits live in game); `python tools/offline_check.py` checks it outside the game.
-- `python tools/build_sdkmod.py` builds the `.sdkmod`; `tools/release.py` publishes a release.
+- `python tools/build_sdkmod.py` builds `_work/dist/helios_tracker.sdkmod` from the working tree. Running the folder
+  instead (`helios_tracker/` in the game's `sdk_mods`), `pyexec helios_tracker/reload.py` reloads it in game.
 
 ## License
 

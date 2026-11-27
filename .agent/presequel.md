@@ -9,13 +9,13 @@ changes made for TPS ("patches"), so each finding says which build it was seen o
 - The mod declares TPS: `helios_tracker/pyproject.toml` `supported_games = ["BL2", "TPS"]` (the mod manager marks it
   unsupported without it). Nothing else in the code changed for it.
 - The Python SDK installs on its own in TPS (its own `sdk_mods/`, the same mods_base / unrealsdk / pyunrealsdk).
-- Dev link: `project.json`'s optional `tps` entry (the TPS install), then `python tools/link_mod.py tps` - the same
+- Dev link: `project.json`'s optional `tps` entry (the TPS install), then `python _work/dev/tools/link_mod.py tps` - the same
   junction as for BL2 (`<tps>\sdk_mods\helios_tracker` -> `<repo>\helios_tracker`), so one checkout runs in both
   games.
 - Each game has its own log files (`helios_tracker/helios_tracker_tps.log`, `helios_crash_tps.log` - util.start_log, by
   the profile's key): the junction is one folder for both games. (Before 2026-10-03 they shared one: a TPS session in the
   old `helios_tracker.log` is told apart by its paths, `...\BorderlandsPreSequel\sdk_mods\...`, and times.)
-- `tools/offline_check.py` and the game file extraction use BL2 (`project.json`'s `game`); one Pre-Sequel map
+- `_work/dev/tools/offline_check.py` and the game file extraction use BL2 (`project.json`'s `game`); one Pre-Sequel map
   (ComFacility_P: its movie draws a part of its texture) is extracted too when `tps` is set.
 
 ## Out of the box (2026-09-26, first run)

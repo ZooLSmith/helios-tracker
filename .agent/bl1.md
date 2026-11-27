@@ -16,7 +16,7 @@ says when it was seen.
   works exactly as the original, with higher-res assets.
 - The mod declares BL1: `helios_tracker/pyproject.toml` `supported_games` (without it: "incompatible", enabling
   locked). Its profile: `games/bl1/` (`Borderlands1`: BL2's parts, its own where its way differs - `profiles.md`).
-- Dev link: `project.json`'s optional `bl1` entry (the install), then `python tools/link_mod.py bl1`. Loading it
+- Dev link: `project.json`'s optional `bl1` entry (the install), then `python _work/dev/tools/link_mod.py bl1`. Loading it
   after the game started: `pyexec helios_tracker/reload.py`.
 - The SDK's own log: `<bl1>/Binaries/Plugins/unrealsdk.log` (pyunrealsdk v1.10.0 seen); the mod's log is its own
   (`helios_tracker/helios_tracker_bl1.log`, `helios_crash_bl1.log` - one per game since 2026-10-03; before, the shared

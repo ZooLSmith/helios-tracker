@@ -12,7 +12,7 @@ from .paths import DATA
 # Diagnostics (errors with tracebacks, slow tasks) also go here: the game console can't be copied.
 # Kept across sessions (a crash doesn't lose it) until it grows past LOG_MAX_BYTES.
 # One per game (start_log: helios_tracker_bl2.log...): a dev install is one folder for every game (the junction).
-# HELIOS_TRACKER_LOG overrides the path (tools/offline_check.py: a temp file, not the real log)
+# HELIOS_TRACKER_LOG overrides the path (_work/dev/tools/offline_check.py: a temp file, not the real log)
 LOG_FILE = Path(os.environ.get("HELIOS_TRACKER_LOG") or DATA / "helios_tracker.log")
 LOG_MAX_BYTES = 1_000_000
 

@@ -15,7 +15,7 @@
   - `.stubs\` — type stubs for `unrealsdk` / `pyunrealsdk` (point the IDE at this + `sdk_mods`)
   - `settings\` — per-mod JSON settings (saved option values)
   - `.helios_tracker\` — the mod's data folder beside its `.sdkmod`; `.helios_tracker_dev` — the dev junction,
-    parked by `tools/use_sdkmod.bat`
+    parked by `_work/dev/tools/use_sdkmod.bat`
 
 ## Installed SDK
 
@@ -30,7 +30,7 @@
 ### Loading mods from this project folder
 
 Current setup: each mod is a **directory junction** in `sdk_mods` pointing back here
-(`python tools/link_mod.py` makes it):
+(`python _work/dev/tools/link_mod.py` makes it):
 - `<game>\sdk_mods\helios_tracker` → `<repo>\helios_tracker`
 
 Deleting a junction (`Remove-Item <link>` — no `-Recurse`) only removes the link, not the project.

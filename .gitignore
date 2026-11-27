@@ -16,8 +16,5 @@ helios_tracker/diagnostics
 # The game files' index (gamescan.py): local
 helios_tracker/.cache/
 
-# This machine's paths (template: project.example.json)
-project.json
-
 # Random WIP work stuff
 _work/

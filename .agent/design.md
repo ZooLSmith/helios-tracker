@@ -116,7 +116,7 @@ the site's origin: a crafted link can show anyone's content under `helios-tracke
 there, but it's the user's name). The fix: the page's code from the site itself, per mod version - each release
 publishes its `web/` to the `documentation` branch (`live/<version>/`), the mod answers its version (a small
 `/version` reply, with CORS), the shell loads that version's page from the site; only data comes through the tunnel.
-A step for `tools/release.py` (it doesn't publish `web/` yet). Doesn't fix Cloudflare quick tunnels' ~30 s warm-up (in the data).
+A step for `_work/dev/tools/release.py` (it doesn't publish `web/` yet). Doesn't fix Cloudflare quick tunnels' ~30 s warm-up (in the data).
 
 ## Shop prices (the vending machines pane)
 

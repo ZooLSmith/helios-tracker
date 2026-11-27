@@ -1,5 +1,5 @@
-# Each GitHub release (tools/release.py) also goes to Nexus Mods: its helios_tracker.sdkmod, zipped with a README.txt
-# (Nexus takes archives; release.py's nexus_zip, as for a hand upload), uploaded as a new version of the mod's file.
+# Each GitHub release also goes to Nexus Mods: its helios_tracker.sdkmod, zipped with a README.txt
+# (.github/nexus_readme.txt - Nexus takes archives), uploaded as a new version of the mod's file.
 # Needs, in the public repo's settings (Secrets and variables -> Actions):
 #   secret   NEXUSMODS_API_KEY   https://www.nexusmods.com/settings/api-keys
 #   variable NEXUS_FILE_ID       the file to add versions to: the mod page's Files tab -> the file's Advanced -> API
@@ -29,25 +29,21 @@ jobs:
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
-      # The tools from master, not the release's tag: the .sdkmod comes from the release itself, and an older tag's
-      # release.py may predate --nexus-zip (v0.1.0's does).
-      - name: Check out master (the tools)
+      # The README from master, not the release's tag: the .sdkmod comes from the release itself.
+      - name: Check out master (the README)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: master
 
-      - name: Python 3.14 (the mod's - release.py imports its updater)
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
-        with:
-          python-version: "3.14"
-
-      - name: Get the release's .sdkmod, zipped with its README (tools/release.py, as for a hand upload)
+      - name: Get the release's .sdkmod, zipped with its README
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern helios_tracker.sdkmod --dir _work/nexus
           version="${TAG#v}"
-          python tools/release.py --nexus-zip _work/nexus/helios_tracker.sdkmod "$version"
+          # README.txt: the version filled in, CRLF (Notepad-friendly)
+          sed -e "s/{version}/$version/g" -e 's/\r$//' -e 's/$/\r/' .github/nexus_readme.txt > _work/nexus/README.txt
+          (cd _work/nexus && zip -q "helios_tracker-$version.zip" helios_tracker.sdkmod README.txt)
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Upload to Nexus Mods

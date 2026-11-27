@@ -390,7 +390,7 @@ bottom-left message).
   `HELIOS_PORT`, runs hidden, and its output goes to `autoexec.log` beside it. It sits in a kill-on-close job object: server stop, port / LAN
   restart, mod disable, or the game exiting ends it along with its children.
 - `updater.py`: updates from the public repo's latest GitHub release (tag `vX.Y.Z`, `helios_tracker.sdkmod`
-  attached: `tools/release.py`, see Dev). **Only from a `.sdkmod`** (`can_install`): a folder
+  attached: `_work/dev/tools/release.py`, see Dev). **Only from a `.sdkmod`** (`can_install`): a folder
   install - the dev junction - never checks, its update options hidden. **Automatic Updates** (off by default; on: a check once a
   day at enable, `next_update_check` a hidden option; with a dev source - `update_source.txt` - at every enable): a newer one downloaded, verified, swapped in and reloaded at
   once (`_reload_soon`: a one-shot hook on `WillowGameViewportClient:Tick`, not from our PostRender hook - the reload
@@ -413,7 +413,7 @@ bottom-left message).
   pyproject's version = the tag's); apply: `os.replace` over the `.sdkmod`, retried up to 5 s (Windows refuses while
   the page's files are read out of it). The file isn't locked otherwise; the reload = `reload.py`'s steps +
   `importlib.invalidate_caches()` (the zip importer's index: a replaced `.sdkmod` has new offsets), from the dialog's
-  button (ui_utils' hook, not ours). Dev: `.helios_tracker/update_source.txt` = another URL (`tools/fake_release.py`).
+  button (ui_utils' hook, not ours). Dev: `.helios_tracker/update_source.txt` = another URL (`_work/dev/tools/fake_release.py`).
 - `skills.py`: the players' skills (action skill, timed effects, melee cooldown), per update.
 - `shops.py`: the vending machines' stock, prices and the restock timer (`shops` / `shoptimer`), every 2 s.
 - `util.py`: shared helpers (`try_`, `call_str`, `def_name`, `addr`, `log_error`, `field`).
@@ -570,7 +570,7 @@ image placed at its shape's bounds in movie px; yaw 0 = up, clockwise
 
 ## Dev
 
-- `python tools/offline_check.py` covers it: real map extraction (Sanctuary, Southern Shelf; the Pre-Sequel's
+- `python _work/dev/tools/offline_check.py` covers it: real map extraction (Sanctuary, Southern Shelf; the Pre-Sequel's
   ComFacility with `project.json`'s `tps`), a
   fake level load through the collector, the server (page, image, SSE), and the page's JS under
   Node (DXT5 decode vs a reference decoder, world->map vs the probe samples).
@@ -578,11 +578,11 @@ image placed at its shape's bounds in movie px; yaw 0 = up, clockwise
 - Probes: `_work/dev/tools/probes/probe_map.py` (level, map info, volume), `_work/dev/tools/probes/probe_map2.py` (samples the
   minimap's MapClip against the player position, to fit the transform).
 - Release: `tools/build_sdkmod.py` (`_work/dist/helios_tracker.sdkmod`: the package's git files, not `reload.py`;
-  `.cache/` and logs are gitignored, so never in it). `tools/use_sdkmod.bat` runs it in the game in place of the
-  junction, `tools/use_dev.bat` goes back (see the root `AGENTS.md`).
-- Publishing: `python tools/release.py [--publish] [--notes ...]` - on master, nothing uncommitted, master pushed to
+  `.cache/` and logs are gitignored, so never in it). `_work/dev/tools/use_sdkmod.bat` runs it in the game in place of the
+  junction, `_work/dev/tools/use_dev.bat` goes back (see the root `AGENTS.md`).
+- Publishing: `python _work/dev/tools/release.py [--publish] [--notes ...]` - on master, nothing uncommitted, master pushed to
   the public repo, the pyproject's version newer than its latest release, its tag free; builds into
   `_work/release/vX.Y.Z/`, verifies it with the updater's own `verify`, then `gh release create vX.Y.Z
   helios_tracker.sdkmod --repo ZooLSmith/helios-tracker --target <that commit>` and a local `vX.Y.Z` tag here.
-- Updates: `python tools/fake_release.py [0.2.0]` serves a release of the working tree (version patched) the way
+- Updates: `python _work/dev/tools/fake_release.py [0.2.0]` serves a release of the working tree (version patched) the way
   GitHub's API does and points the game's updater at it until Ctrl+C.

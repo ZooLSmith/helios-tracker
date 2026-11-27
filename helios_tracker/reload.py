@@ -1,6 +1,6 @@
 # Dev helper: hot-reloads this mod after code edits, without restarting the game.
 # Console: pyexec helios_tracker/reload.py   (an open options menu switches to the reloaded mod: updater.follow_menu)
-#   (running the .sdkmod - tools/use_sdkmod.bat: reload.py isn't in it - pyexec .helios_tracker_dev/reload.py)
+#   (running the .sdkmod - _work/dev/tools/use_sdkmod.bat: reload.py isn't in it - pyexec .helios_tracker_dev/reload.py)
 # The page (web/) is read from disk on every request: for page edits just refresh the tab.
 # The mod's modules are dropped and imported fresh (reloading them one by one breaks on new imports).
 import importlib

@@ -8,7 +8,7 @@
   reload (reload_mod) or the next start.
 - reload_mod(): the mod dropped and imported again (reload.py's steps, + the zip importer's index read again: a
   replaced .sdkmod has new offsets). Game thread only (an option's button, not one of our hooks).
-- The source: RELEASES_API, or a dev override - DATA/update_source.txt holding another URL (tools/fake_release.py
+- The source: RELEASES_API, or a dev override - DATA/update_source.txt holding another URL (_work/dev/tools/fake_release.py
   serves one locally).
 No SDK imports (offline_check runs it against a local server).
 """
