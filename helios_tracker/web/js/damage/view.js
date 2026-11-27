@@ -10,7 +10,10 @@
 // fight recapped, then its lines).
 // Built once (the search keeps its focus: the players' updates redraw the drawer); its list and the range's handles
 // drawn again from the frames (draw.js), throttled, the DOM written only when the text changed; Realtime's cards
-// glide every frame.
+// glide every frame. The Log a window over the store (logindex.js - no pages: a long session's hundreds of thousands
+// of hits cost no more than a fight's), a virtual list (vlist.js: following the new lines at the top, the reader's
+// line kept in place further down). A "back to top" button once down the list (the mission log's): the Log's after
+// ~100 lines (the user: not for a few), the Recap's after 150 px as the others.
 import { $, esc } from "../dom.js";
 import { num, t } from "../i18n.js";
 import { saveSettings, settings } from "../settings.js";
@@ -20,7 +23,9 @@ import { tipSections } from "../ui/hovertip.js";
 import { renderInspector } from "../ui/inspector.js";
 import { queryHtml, showFold } from "../ui/listfold.js";
 import { renderPlayers } from "../ui/players.js";
+import { icon } from "../icons.js";
 import { amountText, amountWidth, isShortened } from "./amount.js";
+import { LogIndex, eventKey } from "./logindex.js";
 import { animateRealtime, buildRealtime, updateRealtime } from "./realtime.js";
 import { bindRecap, recapHtml } from "./recap.js";
 import { TAGS, actorHtml, actorName, clockText, defName, watchIcons, whatIcons } from "./parts.js";
@@ -30,10 +35,12 @@ import { virtualList } from "./vlist.js";
 import { bindRange, rangeHtml, refreshRange, windowSpan } from "./window.js";
 
 const VIEWS = ["realtime", "recap", "log"];
-const ROWS = 20000; // the log's lines at most (only those in view are drawn: vlist.js)
 const EVERY_MS = 250;
+const TO_TOP_LINES = 100; // the Log's lines down before its "back to top" shows (the user: 50-200)
+const TO_TOP_AFTER = 150; // px down the Recap before it shows (the mission log's)
 
 let lastAt = -Infinity, builtKey = "", listShown = "", vlist = null;
+const logIndex = new LogIndex(damageStore);
 
 export function openDamageLog() {
   S.damageView = { query: "", tab: "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
@@ -63,7 +70,13 @@ export function renderDamageView(resetScroll) {
     const filters = view === "realtime" ? ""
       : `<input type="search" id="dmSearch" class="msearch" placeholder="${esc(t("dmg.search"))}"` +
         ` value="${esc(S.damageView.query || "")}">${rangeHtml()}`;
-    body.innerHTML = `<div class="mfilters">${tabs}${filters}</div><div id="dmList" class="damage"></div>`;
+    body.innerHTML = `<div class="mfilters">${tabs}${filters}</div><div id="dmList" class="damage"></div>` +
+      `<button class="mtotop" id="dmToTop" title="${esc(t("mlog.toTop"))}">${icon("chevronUp")}</button>`;
+    $("dmList").addEventListener("scroll", syncToTop, { passive: true });
+    $("dmToTop").onclick = () => {
+      if (vlist) vlist.toTop(); // (at once: a smooth scroll over thousands of lines, the new ones moving it meanwhile)
+      else $("dmList").scrollTo({ top: 0, behavior: "smooth" });
+    };
     for (const b of body.querySelectorAll("[data-dmview]")) {
       b.onclick = () => { settings.ui.damageTab = b.dataset.dmview; saveSettings(); renderDamageView(true); };
     }
@@ -95,14 +108,25 @@ function drawList(resetScroll) {
   const [t1, t2] = windowSpan(store), words = searchWords(S.damageView.query || "");
   list.style.setProperty("--dmamt", amountWidth(store.maxHit)); // (as wide as the biggest hit yet: amount.js)
   if (vlist) {
-    const items = logItems(store, ROWS, t1, t2, words);
-    if (items.length) vlist.set(items.length, (i) => itemHtml(store, items[i]), resetScroll);
-    else vlist.set(1, () => emptyHtml(store, words), resetScroll);
-    return;
+    const rows = logIndex.sync(words).window(t1, t2);
+    if (rows.total) vlist.set(rows.total, (i) => itemHtml(store, rows.row(i)), { reset: resetScroll, key: rows.key, find: rows.find });
+    else vlist.set(1, () => emptyHtml(store, words), { reset: resetScroll });
+  } else {
+    const html = recapHtml(store, t1, t2, words, S.damageView);
+    if (html !== listShown) { listShown = html; list.innerHTML = html; }
+    if (resetScroll) list.scrollTop = 0;
   }
-  const html = recapHtml(store, t1, t2, words, S.damageView);
-  if (html !== listShown) { listShown = html; list.innerHTML = html; }
-  if (resetScroll) list.scrollTop = 0;
+  syncToTop();
+}
+
+/** The "back to top" button: shown once down the list a bit, over the list's top right (placed at the list's top: the
+ *  filters above can change height - the mission log's). */
+function syncToTop() {
+  const list = $("dmList"), btn = $("dmToTop");
+  if (!list || !btn) return;
+  const show = list.scrollTop > (vlist ? TO_TOP_LINES * vlist.rowPx() : TO_TOP_AFTER);
+  if (btn.classList.contains("on") !== show) btn.classList.toggle("on", show);
+  if (show) btn.style.top = `${list.offsetTop + 6}px`;
 }
 
 /** From draw.js' frame: the window's handles (live: it slides) and the list. */
@@ -134,11 +158,6 @@ function hitHtml(store, h) {
     `<span class="dmamt${h.f & FLAG.HEAL ? " heal" : h.s && !h.h ? " shield" : ""}">${esc(amountText(h.h + h.s))}</span></div>`;
 }
 
-const EVENT_KEYS = { "fx+": "dmg.fxOn", "fx-": "dmg.fxOff", down: "dmg.downed", wind: "dmg.wind", dead: "dmg.bledOut",
-  died: "dmg.died", level: "dmg.level" };
-
-const eventKey = (e) => (e.kind === "up" ? (e.rest[0] === "respawn" ? "dmg.respawned" : "dmg.revived") : EVENT_KEYS[e.kind] || e.kind);
-
 /** What happened outside a hit: who (<- by whom), what it was; an effect's name in its tooltip. */
 function eventHtml(store, e) {
   let who = e.kind === "level" ? `<span class="nm">${esc(e.rest[0] || "")}</span>` : actorHtml(store, e.actor);
@@ -151,43 +170,19 @@ function eventHtml(store, e) {
     `<span class="dmtags"><span class="dmtag">${esc(t(eventKey(e)))}</span></span><span></span><span class="dmamt"></span></div>`;
 }
 
-/** The latest `rows` lines in the window matching the search, newest first: the hits and the events outside a hit (one
- *  inside a hit is its tag), a time heading each time the second changes (the user: no time column) - as items
- *  ({head} | {hit} | {event}: drawn by itemHtml, only those in view - vlist.js). */
-export function logItems(store, rows, t1 = -Infinity, t2 = Infinity, words = []) {
-  const hits = [];
-  store.eachHitBack(t1, t2, (h) => {
-    if (hitMatches(words, store, h)) hits.push(h);
-    return hits.length < rows;
-  });
-  const events = [];
-  for (let i = store.events.length - 1; i >= 0 && events.length < rows; i--) {
-    const e = store.events[i];
-    if (e.t > t2) continue;
-    if (e.t < t1) break;
-    if (e.hit < 0 && eventMatches(words, store, e, t(eventKey(e)))) events.push(e);
-  }
-  const items = [];
-  let a = 0, b = 0, n = 0, heading = "";
-  while (n < rows && (a < hits.length || b < events.length)) {
-    const isHit = b >= events.length || (a < hits.length && hits[a].t >= events[b].t);
-    const item = isHit ? hits[a++] : events[b++];
-    const when = clockText(store, item.t);
-    if (when !== heading) { heading = when; items.push({ head: when }); }
-    items.push(isHit ? { hit: item } : { event: item });
-    n++;
-  }
-  return items;
-}
-
-/** A log item's HTML (logItems'). */
-export const itemHtml = (store, item) => (item.head != null ? `<div class="dmtime">${esc(item.head)}</div>`
+/** A log row's HTML (logindex.js: a second's heading, a hit, an event; none - a line come in since the count: an empty
+ *  row, the next drawing has it). */
+export const itemHtml = (store, item) => (!item ? `<div class="dmrow"></div>`
+  : item.head != null ? `<div class="dmtime">${esc(clockText(store, item.head * 1000 - store.t0))}</div>`
   : item.hit ? hitHtml(store, item.hit) : eventHtml(store, item.event));
 
 const emptyHtml = (store, words) =>
   `<div class="note">${esc(t(words.length ? "dmg.noMatch" : store.count ? "dmg.quietWindow" : "dmg.none"))}</div>`;
 
-/** The log's lines as one HTML (every one: the tests'). */
+/** The log's first `rows` rows as one HTML (the tests'). */
 export function linesHtml(store, rows, t1 = -Infinity, t2 = Infinity, words = []) {
-  return logItems(store, rows, t1, t2, words).map((item) => itemHtml(store, item)).join("") || emptyHtml(store, words);
+  const win = new LogIndex(store).sync(words).window(t1, t2);
+  let html = "";
+  for (let i = 0; i < Math.min(rows, win.total); i++) html += itemHtml(store, win.row(i));
+  return html || emptyHtml(store, words);
 }

@@ -50,15 +50,25 @@ export function t(key, vars, fallback) {
   return text;
 }
 
-export const num = (n, digits = 0) => new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+// (the formatters kept, per language and options: building one costs ~50 us - the damage log's lines call these by
+// the thousand)
+const formats = new Map();
+const numberFormat = (key, options) => {
+  const id = `${lang}|${key}`;
+  let f = formats.get(id);
+  if (!f) formats.set(id, f = new Intl.NumberFormat(lang, options));
+  return f;
+};
+
+export const num = (n, digits = 0) => numberFormat(`n${digits}`, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 /** Cash: "$ 1,234" - a narrow no-break space after the "$" (thin, and never on another line than the number;
  *  the "$" drawn from the fallback font: base.css). */
 export const money = (n) => "$\u202f" + num(n);
 /** A number with at most `digits` decimals, no trailing zeros ("0.4", "12"). */
-export const numUpTo = (n, digits) => new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(n);
+export const numUpTo = (n, digits) => numberFormat(`u${digits}`, { maximumFractionDigits: digits }).format(n);
 /** A number short when it's big (10,000 and up: "1.7M", "850K" - the language's own compact form), else in full. */
 export const numShort = (n) => (Math.abs(n) >= 10000
-  ? new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(n) : num(n));
+  ? numberFormat("c", { notation: "compact", maximumFractionDigits: 1 }).format(n) : num(n));
 
 export function applyI18n() {
   document.documentElement.lang = lang;

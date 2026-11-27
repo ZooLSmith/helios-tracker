@@ -525,3 +525,15 @@ recap.js took its rows):** three tabs in the drawer, one job each (view.js, sett
     "up" events (who downed them: not known there). `ClientOnRevived` (a second wind) runs on a client too.
 - Still open: two players' slag on one target (co-op: the probe's step a), a revive by another player, a heal outside
   a hit (a vial, a Transfusion grenade), an interactive object's slag (its bonus stays its shooter's).
+- **The Log over a long session** (the user, 2026-11-27: a 120 min session's log lagged the page "incontrollably"):
+  no pages (talked over, dropped) - the time range is the page, the virtual list draws only what's in view; what lagged
+  was the work behind it, four times a second. Measured (Node, 2 h at 30 / 100 hits/s): the Log's 20,000 lines rebuilt
+  each time, 1.7 s - nearly all `toLocaleTimeString` (a new formatter each call, ~75 us); the Recap over the whole
+  range 120-300 ms. Now: the formatters kept (parts.js clockText, i18n.js num); the Log a window over the store
+  (logindex.js) - a count per second of what matches, brought up to date from what's new (the serials), the rows in
+  view read off the store: ~2 ms whatever the session's length, no line cap. Nothing to prune: what left the range or
+  was expired isn't between its ends. **Its scroll** (the user): at the top it follows the new lines; scrolled down, the
+  reader's line keeps its place (vlist.js - found again by its key; gone, the oldest line); a "back to top" button
+  (the mission log's) once ~100 lines down (the user: 50-200, not for a few), back to following. Next (agreed, not
+  built): the Recap's totals per minute (a past minute never changes: only the current one and the window's edges
+  from the hits) and its cards updated in place, not the whole list's HTML each time.

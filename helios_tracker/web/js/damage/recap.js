@@ -7,19 +7,24 @@
 //   Under it what it took (the Overview's, which this replaces): a row per who / what with / element / hit or tick, the
 //   latest first, no weapon names (icons; the tooltip has it); the ticks of an attacker with an effect still going on
 //   it pinned on top; rows under 2 % folded in "+ N more"; the killing blow marked. The search filters the hits.
-// - A player: what they did - damage dealt (every hit's full amount, overkill in: the weapons' numbers), their
-//   contribution, the slag they brought to others' hits, kills, healing given, damage taken -, and a row per weapon /
+// - A player: their numbers as tiles in three groups, every tile always there (an empty one a dim dash - the user,
+//   2026-11-27: each player's card the same shape): offense (damage dealt - every hit's full amount, overkill in: the
+//   weapons' numbers -, their contribution, the slag they brought to others' hits, kills, crits of their hits), survival
+//   (taken, downed, second winds, bled out, revived), support (healing given, received). Then a row per weapon /
 //   element / hits or ticks: the amount, its share, hits, crits, kills. Then their healing (the user: like Realtime's
 //   card - in the player's tab, healing being about players, not enemies): a row per healer > healed pair they're
-//   in, given or received, the biggest first.
+//   in, given or received, the biggest first. Then their downs (who / what downed them, how it ended: a second wind -
+//   its kill in the tooltip -, revived, bled out, still down) and the revives they're in (the user: its own section) -
+//   who revived them when the event says (damage.py: a revive by another player not read yet - notes.md).
 // One's own damage on oneself left out everywhere (the user); a heal in no damage total.
 import { esc } from "../dom.js";
 import { num, t } from "../i18n.js";
 import { tipSections } from "../ui/hovertip.js";
 import { amountText, isShortened } from "./amount.js";
 import { barHtml, legendHtml, partLabel, percentText } from "./bars.js";
-import { actorHtml, actorName, defName, elementIcon, isPlayer, maxPool, playerOrder, whatIcons } from "./parts.js";
-import { hitMatches } from "./search.js";
+import { eventKey } from "./logindex.js";
+import { actorHtml, actorName, clockText, defName, elementIcon, isPlayer, maxPool, playerOrder, whatIcons } from "./parts.js";
+import { eventMatches, hitMatches } from "./search.js";
 import { FLAG, contribution, isHeal } from "./store.js";
 
 const ACTORS = 100; // cards at most
@@ -65,15 +70,19 @@ export function gatherRecap(store, t1, t2, words = []) {
   };
   const player = (id) => {
     let x = players.get(id);
-    if (!x) players.set(id, x = { id, dealt: 0, contrib: 0, slag: 0, kills: 0, healed: 0, taken: 0, rows: new Map(), heals: new Map() });
+    if (!x) players.set(id, x = { id, dealt: 0, contrib: 0, slag: 0, kills: 0, shots: 0, crits: 0, healed: 0, received: 0, taken: 0,
+      downed: 0, winds: 0, bled: 0, revived: 0, rows: new Map(), heals: new Map(), downs: [], revives: [] });
     return x;
   };
   for (const id of playerOrder(store)) player(id); // (every player a tab, whatever they did)
+  const wanted = playerStates(store, t1, t2, words, players); // (the hits the downs name: serial -> hit, filled below)
   store.forEachHit(t1, t2, (h) => {
+    if (wanted.has(h.serial)) wanted.set(h.serial, h);
     if (h.a === h.v || !hitMatches(words, store, h)) return; // (on oneself: not counted - the user)
     const amount = h.h + h.s, tick = h.f & FLAG.TICK ? 1 : 0;
     if (isHeal(h)) {
       if (h.a && isPlayer(store, h.a)) player(h.a).healed += amount;
+      if (h.v && isPlayer(store, h.v)) player(h.v).received += amount;
       for (const id of [h.a, h.v]) { // (a row in the healer's tab and in the healed one's)
         if (!id || !isPlayer(store, id)) continue;
         const heals = player(id).heals, key = `${h.a}|${h.v}`;
@@ -87,6 +96,7 @@ export function gatherRecap(store, t1, t2, words = []) {
       const p = player(h.a);
       p.dealt += amount;
       if (h.f & FLAG.KILL) p.kills++;
+      if (!tick) { p.shots += h.f & FLAG.FOLDED ? h.c : 1; if (h.f & FLAG.CRIT) p.crits++; } // (crits: of the hits, not the ticks)
       addRow(p.rows, `${h.w}|${h.e}|${tick}`, { w: h.w, e: h.e, tick }, h, amount);
     }
     if (!h.v) return;
@@ -110,7 +120,52 @@ export function gatherRecap(store, t1, t2, words = []) {
     if (e.t > t2) break;
     if (e.kind === "died" && victims.has(e.actor)) victims.get(e.actor).death = Math.max(victims.get(e.actor).death, e.t);
   }
-  return { victims, players };
+  return { victims, players, hits: wanted };
+}
+
+/** The players' downs and revives in [t1, t2] (the events: "down" by whom - its hit what with -, then how it ended: a
+ *  "wind" - its hit the kill that gave it -, a "dead" - bled out, back by a respawn -, or an "up" revive - by whom, its
+ *  other, when the game says), counted on each player; the search filters them as the Log's lines. Returns the hits
+ *  they name (serial -> null, filled by the caller's pass over the hits). */
+function playerStates(store, t1, t2, words, players) {
+  const wanted = new Map(), open = new Map(); // (a player's down waiting for its end)
+  for (const e of store.events) {
+    if (e.t > t2 && !open.size) break;
+    const p = players.get(e.actor);
+    if (!p || !(e.kind === "down" || e.kind === "wind" || e.kind === "dead" || e.kind === "up")) continue;
+    const counted = e.t >= t1 && e.t <= t2 && eventMatches(words, store, e, t(eventKey(e)));
+    if (e.kind === "down") {
+      if (e.t > t2) { open.delete(e.actor); continue; }
+      const d = { t: e.t, by: e.other, hit: e.hit, end: "", kill: -1, reviver: 0 };
+      open.set(e.actor, counted ? d : null);
+      if (!counted) continue;
+      p.downed++;
+      p.downs.push(d);
+      if (d.hit >= 0) wanted.set(d.hit, null);
+      continue;
+    }
+    const d = open.get(e.actor);
+    if (e.kind === "wind") {
+      if (counted) p.winds++;
+      if (d && !d.end) { d.end = "wind"; d.kill = e.hit; if (e.hit >= 0) wanted.set(e.hit, null); }
+      open.delete(e.actor);
+    } else if (e.kind === "dead") {
+      if (counted) p.bled++;
+      if (d && !d.end) d.end = "dead"; // (still open: the respawn's "up" closes it)
+    } else {
+      if (e.rest[0] === "revive") {
+        if (d && !d.end) { d.end = "revive"; d.reviver = e.other; }
+        if (counted) {
+          p.revived++;
+          const r = { t: e.t, a: e.other, v: e.actor };
+          p.revives.push(r);
+          if (e.other && e.other !== e.actor) players.get(e.other)?.revives.push(r);
+        }
+      }
+      open.delete(e.actor);
+    }
+  }
+  return wanted;
 }
 
 const countText = (r) => (r.tick ? (r.n === 1 ? t("dmg.oneTick") : t("dmg.nTicks", { n: r.n }))
@@ -183,27 +238,71 @@ function enemiesHtml(store, data, words, more) {
   }).join("");
 }
 
-/** A player's tab's HTML. */
+/** A player's numbers: tiles in three groups (offense, survival, support), always all of them - an empty one a dim
+ *  dash: every player's card the same shape (the user, 2026-11-27). */
+function tilesHtml(store, p) {
+  const count = (x) => (x ? num(x) : "");
+  // (an amount: shortened - 1.8M -, its exact number in the tooltip, as the rows')
+  const amount = (label, x, cls = "", note = "") => [label, x ? amountText(x) : "", cls,
+    note || (x && isShortened(x)) ? tipSections(label, [{ kind: "meta", lines: [note] },
+      { kind: "stats", lines: [x && isShortened(x) ? num(Math.round(x)) : ""] }]) : ""];
+  const groups = [
+    ["dmg.offense", [amount(t("dmg.dealt"), p.dealt), amount(t("dmg.contribution"), p.contrib, "", t("dmg.contributionTip")),
+      amount(partLabel(store, 2), p.slag), [t("dmg.kills"), count(p.kills)],
+      [t("dmg.crits"), p.shots ? percentText(p.crits, p.shots) : ""]]],
+    ["dmg.survival", [amount(t("dmg.taken"), p.taken), [t("dmg.downed"), count(p.downed), "bad"],
+      [t("dmg.wind"), count(p.winds), "heal"], [t("dmg.bledOut"), count(p.bled), "bad"], [t("dmg.revived"), count(p.revived)]]],
+    ["dmg.support", [amount(t("dmg.healGiven"), p.healed, "heal"), amount(t("dmg.healReceived"), p.received, "heal")]],
+  ];
+  return `<div class="dmtiles">` + groups.map(([key, tiles]) => `<div class="dmsubhead">${esc(t(key))}</div><div class="dmtrow">` +
+    tiles.map(([label, text, cls = "", tip = ""]) => `<span class="dmtile${text ? (cls ? ` ${cls}` : "") : " none"}"${tip}>` +
+      `<b>${esc(text || "–")}</b><span class="dmstatl">${esc(label)}</span></span>`).join("") + `</div>`).join("") + `</div>`;
+}
+
+/** A player's tab's HTML: their tiles, then a row per weapon, their healing, their downs, the revives they're in. */
 function playerHtml(store, data, id) {
   const p = data.players.get(id);
   if (!p) return `<div class="note">${esc(t("dmg.quietWindow"))}</div>`;
-  const stat = (key, amount, cls = "") => (amount
-    ? `<span class="dmstat ${cls}"><span class="dmstatl">${esc(key)}</span>${esc(amountText(amount))}</span>` : "");
-  const head = `<div class="dmcard"><div class="dmentry open"><span class="dmwho">${actorHtml(store, id)}</span><span class="dmstate"></span>` +
-    `<span class="dmstats">${stat(t("dmg.dealt"), p.dealt, "dealt")}${stat(t("dmg.contribution"), p.contrib)}` +
-    `${stat(partLabel(store, 2), p.slag)}${p.kills ? `<span class="dmstat"><span class="dmstatl">${esc(t("dmg.kills"))}</span>${num(p.kills)}</span>` : ""}` +
-    `${stat(t("dmg.healed"), p.healed, "heal")}${stat(t("dmg.taken"), p.taken, "taken")}</span></div>`;
+  const head = `<div class="dmcard"><div class="dmentry open"><span class="dmwho">${actorHtml(store, id)}</span></div>` + tilesHtml(store, p);
   const rows = [...p.rows.values()].sort((a, b) => b.amount - a.amount);
-  const heals = healRowsHtml(store, p);
-  if (!rows.length) return head + (heals || `<div class="note">${esc(t("dmg.quietWindow"))}</div>`) + `</div>`;
-  return head + `<div class="dmrows">` + rows.map((r) => {
+  const rest = healRowsHtml(store, p) + downRowsHtml(store, p, data.hits) + reviveRowsHtml(store, p);
+  if (!rows.length) return head + (rest || `<div class="note">${esc(t("dmg.quietWindow"))}</div>`) + `</div>`;
+  return head + `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.weapons"))}</div>` + rows.map((r) => {
     const what = defName(store.whats.get(r.w)), el = store.elements.get(r.e);
     const tip = tipSections(what || "?", [{ kind: "stats", lines: [isShortened(r.amount) ? num(Math.round(r.amount)) : "",
       el?.eln || "", r.crits ? t("dmg.critsN", { n: r.crits }) : "", r.kills ? `${t("dmg.kills")}: ${num(r.kills)}` : ""] }]);
     return `<div class="dmsrow${r.kills ? " kill" : ""}"${tip}><span class="dmwho">${whatIcons(store, r.w, r.e) || `<span class="dmwhat"></span>`}` +
       `<span class="nm">${esc(what || "?")}</span></span><span class="dmtags"><span class="dmtag">${esc(percentText(r.amount, p.dealt))}</span></span>` +
       `<span class="dmcount">${esc(countText(r))}</span><span class="dmamt">${esc(amountText(r.amount))}</span></div>`;
-  }).join("") + `</div>` + heals + `</div>`;
+  }).join("") + `</div>` + rest + `</div>`;
+}
+
+/** A player's downs, the latest first: who / what downed them, how it ended (a second wind - the kill in its tooltip -,
+ *  revived - by whom when the game says -, bled out, or still down), when ("" none). */
+function downRowsHtml(store, p, hits) {
+  if (!p.downs.length) return "";
+  const ENDS = { wind: ["dmg.wind", "heal"], revive: ["dmg.revived", "heal"], dead: ["dmg.bledOut", "kill"], "": ["dmg.stillDown", "down"] };
+  return `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.downs"))}</div>` + [...p.downs].reverse().map((d) => {
+    const hit = hits.get(d.hit), kill = hits.get(d.kill), by = d.by || hit?.a || 0;
+    const icons = hit ? whatIcons(store, hit.w, hit.e) : "";
+    const [key, cls] = ENDS[d.end];
+    const end = d.end === "revive" && d.reviver ? t("dmg.revivedBy", { name: actorName(store, d.reviver) }) : t(key);
+    const tip = tipSections(t("dmg.downed"), [{ kind: "meta", lines: [by ? `${actorName(store, by)} → ${actorName(store, p.id)}` : "",
+      kill ? t("dmg.windKill", { name: actorName(store, kill.v) }) : ""] }]);
+    return `<div class="dmsrow"${tip}><span class="dmwho">${by ? actorHtml(store, by) : ""}` +
+      `${icons ? `${by ? `<span class="dmarrow">›</span>` : ""}${icons}` : ""}</span>` +
+      `<span class="dmtags"><span class="dmtag ${cls}">${esc(end)}</span></span>` +
+      `<span class="dmcount">${esc(clockText(store, d.t))}</span><span class="dmamt"></span></div>`;
+  }).join("") + `</div>`;
+}
+
+/** The revives a player is in, the latest first: who revived whom (the reviver when the game says), when ("" none). */
+function reviveRowsHtml(store, p) {
+  if (!p.revives.length) return "";
+  return `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.revives"))}</div>` + [...p.revives].reverse().map((r) =>
+    `<div class="dmsrow"><span class="dmwho">${r.a ? `${actorHtml(store, r.a)}<span class="dmarrow">›</span>` : ""}${actorHtml(store, r.v)}</span>` +
+    `<span class="dmtags"><span class="dmtag heal">${esc(t("dmg.revived"))}</span></span>` +
+    `<span class="dmcount">${esc(clockText(store, r.t))}</span><span class="dmamt"></span></div>`).join("") + `</div>`;
 }
 
 /** A player's healing: a row per healer > healed pair they're in (given or received), the biggest first ("" none). */

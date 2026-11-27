@@ -105,8 +105,17 @@ export const actorName = (store, id) => {
   return def?.k === "unattributed" ? t("dmg.unattributed") : defName(def) || "?";
 };
 
-export const clockText = (store, ms) => new Date(store.t0 + ms).toLocaleTimeString(globalThis.document?.documentElement.lang || undefined,
-  { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+// (one formatter per language, kept: toLocaleTimeString builds one each call - ~75 us, and the log called it for every
+// line four times a second: 1.5 s for 20,000 lines, the page frozen after a long session)
+let clockFormat = null, clockLang = null;
+export const clockText = (store, ms) => {
+  const lang = globalThis.document?.documentElement.lang || undefined;
+  if (!clockFormat || lang !== clockLang) {
+    clockLang = lang;
+    clockFormat = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+  return clockFormat.format(store.t0 + ms);
+};
 
 // An item card icon (the game's art, /cardicon/: items.js's) - only when the game's card art is served; one the game
 // hasn't (a 404 - each one stalls the page a few ms, the user saw it, and the log's lines are drawn again and again)

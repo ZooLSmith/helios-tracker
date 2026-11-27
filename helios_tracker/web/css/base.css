@@ -215,7 +215,10 @@ button > .icon { vertical-align: middle; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 /* 1 px padding around the 4 px thumb: a transparent border, the colour only inside it */
-::-webkit-scrollbar-thumb { background: var(--scroll); border: 1px solid transparent; background-clip: padding-box; }
+/* (--scroll-thumb: a scroller hiding its bar sets it to transparent while not hovered - drawer.css: a variable, not a
+   ":not(:hover)::-webkit-scrollbar-thumb" rule, which Chrome / Edge don't repaint when the hover changes - the bar stuck
+   hidden on hovering the content, or stuck shown; tested in both, headless, 2026-11-27) */
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb, var(--scroll)); border: 1px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
 ::-webkit-scrollbar-corner { background: transparent; }
 @supports not selector(::-webkit-scrollbar) {

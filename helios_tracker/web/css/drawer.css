@@ -18,7 +18,7 @@
    padding (12 px less base.css' 6 px bar - nothing moves as it starts scrolling: the user), shown only on hover. Not
    a list's (.mlistview: its list scrolls, not it - a kept room would show there too, overflow hidden or not) */
 .ibody:not(.mlistview) { scrollbar-gutter: stable; padding-right: 6px; }
-.ibody:not(.mlistview):not(:hover)::-webkit-scrollbar-thumb { background: transparent; }
+.ibody:not(.mlistview):not(:hover) { --scroll-thumb: transparent; } /* (base.css: a variable - Chrome repaints it) */
 @supports not selector(::-webkit-scrollbar) {
   .ibody:not(.mlistview):not(:hover) { scrollbar-color: transparent transparent; }
 }
@@ -285,7 +285,7 @@
    overflowed: a horizontal bar in Firefox) -, and shown only while the list is hovered (the user) - Chrome / Edge /
    Safari, then Firefox (base.css' bars). (#inspector: over the lists' own rules, above and below) */
 #inspector .ibody.mlistview > :is(#mList, #dmList) { scrollbar-gutter: stable; padding-right: 4px; overflow-x: hidden; }
-#inspector :is(#mList, #dmList):not(:hover)::-webkit-scrollbar-thumb { background: transparent; }
+#inspector :is(#mList, #dmList):not(:hover) { --scroll-thumb: transparent; } /* (base.css: a variable - Chrome repaints it) */
 @supports not selector(::-webkit-scrollbar) {
   #inspector :is(#mList, #dmList):not(:hover) { scrollbar-color: transparent transparent; }
 }
@@ -460,7 +460,8 @@
   .mquery { display: none; } /* (the box itself shows, unfolded here) */
 }
 /* The damage log (damage/view.js): the mission log's layout - its list scrolls alone under the filters */
-.ibody.mlistview > #dmList { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 12px 4px; margin: 0 -8px 0 -4px; }
+.ibody.mlistview > #dmList { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 12px 4px; margin: 0 -8px 0 -4px;
+  overflow-anchor: none; } /* (the log keeps the reader's place itself: vlist.js - not the browser's guess too) */
 /* the time window (damage/window.js): a thin track, the window on it in the accent - dragged, it moves whole (its
    width kept) -, a handle at each end; under it, its start, its end (clock times) */
 .dmrange { margin: 0 0 6px; }
@@ -509,6 +510,15 @@
 .dmsrow.kill .dmamt { color: var(--bad); }
 .dmcount { color: var(--dim); font-size: 10px; font-variant-numeric: tabular-nums; }
 .dmpinned { border-bottom: 1px solid var(--panel-edge); margin-bottom: 2px; padding-bottom: 2px; }
+/* a player's numbers in the Recap (recap.js tilesHtml): the same columns in every group, an empty one a dim dash */
+.dmtiles { margin: 2px 0 4px; }
+.dmtrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 3px; margin: 2px 0 5px; }
+.dmtile { display: flex; flex-direction: column; min-width: 0; padding: 3px 6px; border-radius: 4px; background: var(--hover); }
+.dmtile b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dmtile .dmstatl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmtile.none b { color: var(--dim); font-weight: 400; }
+.dmtile.heal b { color: var(--live); }
+.dmtile.bad b { color: var(--bad); }
 .dmsubhead { color: var(--heading); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
 .dmmore { display: block; margin: 2px 0 0; font-size: 11px; }
 /* (a dead one's name not crossed out in the Recap - the user: it's "what happened", most are dead; its DEAD tag says it) */

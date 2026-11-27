@@ -44,6 +44,7 @@ class Block {
   constructor(key) {
     this.key = key; // its minute (t / BLOCK_MS)
     this.n = 0;
+    this.maxSerial = -1; // the newest hit put in it (its serial: the Log's index finds what's new - logindex.js)
     this.alloc(64);
   }
 
@@ -69,6 +70,7 @@ class Block {
     c.f[i] = row[5]; c.w[i] = row[6]; c.e[i] = row[7]; c.c[i] = row[8] || 1;
     const x = row[9] || {};
     c.o[i] = x.o || 0; c.g[i] = x.g || 0; c.by[i] = by;
+    if (serial > this.maxSerial) this.maxSerial = serial;
     this.n++;
   }
 
@@ -79,12 +81,15 @@ class Block {
   }
 }
 
+let generations = 0; // (every store's resets numbered: a view built on one knows it's gone)
+
 export class DamageStore {
   constructor() { this.reset("", 0); }
 
   /** A new session (the server's "sid": the mod reloaded, the log switched off and on): everything dropped. */
   reset(sid, t0) {
     this.sid = sid;
+    this.generation = ++generations; // (a new one each reset: what a view built from the old hits checks)
     this.t0 = t0 || 0; // the log's start, epoch ms
     this.actors = new Map(); this.whats = new Map(); this.elements = new Map(); // id -> definition (damage.py)
     // a player back under a new id (reconnected: a new controller - damage.py keys a player by theirs) is the one of
@@ -93,7 +98,9 @@ export class DamageStore {
     this.blocks = []; // in time order
     this.count = 0; // hits kept
     this.serial = 0; // hits ever added (a hit's serial: what an event's link names)
-    this.events = []; // {t, kind, actor, other, hit (a serial, -1: none), rest}, in time order
+    this.events = []; // {t, kind, actor, other, hit (a serial, -1: none), rest, n (its own serial)}, in time order
+    this.eventSerial = 0; // events ever added
+    this.capDrops = 0; // blocks dropped by the safety cap (MAX_HITS) - hits newer than the time kept gone
     this.seconds = new Map(); // second -> Map(player id -> [dealt, taken]): the session's, never dropped
     this.maxHit = 0; // the biggest hit seen in the session (health + shield): the amount column's width (amount.js)
     this.heat = new Map(); // second -> all the damage dealt in it (not on oneself), as long as the hits are kept: the
@@ -139,7 +146,8 @@ export class DamageStore {
     for (const row of batch.h || []) this.addHit(row);
     for (const ev of batch.v || []) {
       const [t, kind, actor, other, hit, ...rest] = ev;
-      const e = { t, kind, actor: this.actorId(actor), other: this.actorId(other), hit: hit >= 0 ? first + hit : -1, rest };
+      const e = { t, kind, actor: this.actorId(actor), other: this.actorId(other), hit: hit >= 0 ? first + hit : -1, rest,
+        n: this.eventSerial++ };
       let i = this.events.length;
       while (i > 0 && this.events[i - 1].t > t) i--;
       this.events.splice(i, 0, e);
@@ -163,7 +171,7 @@ export class DamageStore {
     const amount = row[3] + row[4];
     const sec = Math.floor(t / 1000);
     if (row[5] & FLAG.HEAL) { // (a heal: in no damage total - the log's lines and the Recap's healing only)
-      while (this.count > MAX_HITS && this.blocks.length > 1) this.count -= this.blocks.shift().n;
+      this.cap();
       return;
     }
     if (amount > this.maxHit) this.maxHit = amount;
@@ -177,7 +185,12 @@ export class DamageStore {
       v[side] += amount;
     }
     if (row[1] !== row[2] && row[2]) this.live(row, by);
-    while (this.count > MAX_HITS && this.blocks.length > 1) this.count -= this.blocks.shift().n;
+    this.cap();
+  }
+
+  /** The safety cap: past MAX_HITS, the oldest blocks dropped. */
+  cap() {
+    while (this.count > MAX_HITS && this.blocks.length > 1) { this.count -= this.blocks.shift().n; this.capDrops++; }
   }
 
   /** The index of a group of slaggers ([ids]; none: 0). */
@@ -264,9 +277,10 @@ export class DamageStore {
       const b = this.blocks[k];
       if (b.key * BLOCK_MS > t2) continue;
       if ((b.key + 1) * BLOCK_MS <= t1) return;
-      for (let i = b.n - 1; i >= 0; i--) {
+      let lo = 0, hi = b.n; // (the first hit past t2: a binary search - the Log asks for a second at a time)
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (b.cols.t[mid] > t2) hi = mid; else lo = mid + 1; }
+      for (let i = lo - 1; i >= 0; i--) {
         const t = b.cols.t[i];
-        if (t > t2) continue;
         if (t < t1) return;
         if (fn(b.hit(i)) === false) return;
       }
