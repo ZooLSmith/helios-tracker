@@ -17,7 +17,7 @@ import { restoreDrawer } from "./ui/drawer.js";
 import { closeInspector, renderInspector } from "./ui/inspector.js";
 import { renderMission } from "./ui/mission.js";
 import { renderMissionLog } from "./ui/missionlog.js";
-import { languageChanged, renderMotion } from "./ui/panel.js";
+import { languageChanged, renderMotion, renderVersion } from "./ui/panel.js";
 import { renderShops, renderShopsView } from "./ui/shops.js";
 import { patternTiming, renderPlayers } from "./ui/players.js";
 import { renderLayers } from "./ui/layers.js";
@@ -115,6 +115,7 @@ function reloadWhenBack() {
 function onLevel(level) {
   const gameChanged = setGame(level.game, level.features); // (its layers, colours, data: game.js)
   setVariant(gameKey()); // (its words for its labels: i18n.js)
+  renderVersion(level.version); // (the mod's: Settings, Perf)
   document.documentElement.dataset.game = gameKey(); // (its own colours: base.css :root[data-game=...])
   if (setGameLanguage(level.lang)) languageChanged(); // (the page's language on "Auto": the game's)
   invalidate();

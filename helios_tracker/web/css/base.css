@@ -224,6 +224,21 @@ button > .icon { vertical-align: middle; }
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
 }
+/* (until the page's scripts have run - its modules load after the HTML shows: no words yet, a tab bar's line, the
+   status' dot alone - the user -, main.js marks <html> "ready" once its text is in) */
+html:not(.ready) body > :not(#map, #loader) { visibility: hidden; }
+/* the loader (index.html): a ring turning in the middle while the page's scripts come (a slow connection), then until the
+   game first answers (ui/status.js: <html> "connected"), shown after a moment only (a local load: no flash). No words (it
+   replaced a "Connecting to the game" message - one way of saying it, the user; words under it were tried: they
+   popped in, the fade or not) The
+   page failed to start (index.html's catch): the ring stops, red - the console says why */
+#loader { position: fixed; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; box-sizing: border-box;
+  border: 3px solid color-mix(in srgb, var(--text) 18%, transparent); border-top-color: var(--accent); border-radius: 50%;
+  opacity: 0; animation: loader-in .3s .4s forwards, loader-turn .8s linear infinite; pointer-events: none; }
+html.ready.connected #loader { display: none; }
+html.failed #loader { animation: none; opacity: 1; border-color: var(--bad); }
+@keyframes loader-in { to { opacity: 1; } }
+@keyframes loader-turn { to { transform: rotate(360deg); } }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page-bg, var(--bg)); color: var(--text);
   font: 13px/1.35 var(--font-body);
   letter-spacing: .04em; /* WillowBody is set tight (its capitals: 81 % of the size): a little air, like the game's menus */

@@ -11,8 +11,8 @@ export default {
   "viewers.title": "Watching from other devices: {n}",
   "viewers.unknown": "Unknown address (a tunnel)",
   "panel.collapse": "Collapse",
+  "about.link": "About",
 
-  "msg.connecting": "Connecting to the game…",
   "msg.loading": "Reading the map from the game files…",
   "msg.menu": "In the main menu",
   "level.menu": "Main menu",
@@ -430,6 +430,7 @@ export default {
   "dmg.view.recap": "Recap",
   "dmg.view.log": "Log",
   "dmg.search": "Search: a name, a weapon, an element, crit...",
+  "search.tip": "Commas: any of the terms (rakk, bullymong). A term's words: all of them. -word: the lines with it left out",
   "dmg.windowTip": "The time shown, within the hits kept: drag the handles",
   "dmg.dealt": "Dealt",
   "dmg.taken": "Taken",

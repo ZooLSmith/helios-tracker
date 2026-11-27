@@ -26,6 +26,7 @@ import { amountText, isShortened } from "./amount.js";
 import { barHtml, partLabel, percentText } from "./bars.js";
 import { eventKey } from "./logindex.js";
 import { actorHtml, actorName, clockText, defName, elementIcon, isPlayer, maxPool, pathSection, playerOrder, sourceColor, whatIcons } from "./parts.js";
+import { NO_QUERY } from "../query.js";
 import { eventMatches, hitMatches } from "./search.js";
 import { FLAG, contribution, damageStore, isHeal } from "./store.js";
 
@@ -77,7 +78,7 @@ const addRow = (rows, key, init, h, amount) => {
 };
 
 /** What happened in [t1, t2]: the victims (not players) and the players, each with their numbers and rows. */
-export function gatherRecap(store, t1, t2, words = []) {
+export function gatherRecap(store, t1, t2, query = NO_QUERY) {
   const victims = new Map(), players = new Map();
   const victim = (id) => {
     let x = victims.get(id);
@@ -91,10 +92,10 @@ export function gatherRecap(store, t1, t2, words = []) {
     return x;
   };
   for (const id of playerOrder(store)) player(id); // (every player a tab, whatever they did)
-  const wanted = playerStates(store, t1, t2, words, players); // (the hits the downs name: serial -> hit, filled below)
+  const wanted = playerStates(store, t1, t2, query, players); // (the hits the downs name: serial -> hit, filled below)
   store.forEachHit(t1, t2, (h) => {
     if (wanted.has(h.serial)) wanted.set(h.serial, h);
-    if (h.a === h.v || !hitMatches(words, store, h)) return; // (on oneself: not counted - the user)
+    if (h.a === h.v || !hitMatches(query, store, h)) return; // (on oneself: not counted - the user)
     const amount = h.h + h.s, tick = h.f & FLAG.TICK ? 1 : 0;
     if (isHeal(h)) {
       if (h.a && isPlayer(store, h.a)) player(h.a).healed += amount;
@@ -143,13 +144,13 @@ export function gatherRecap(store, t1, t2, words = []) {
  *  "wind" - its hit the kill that gave it -, a "dead" - bled out, back by a respawn -, or an "up" revive - by whom, its
  *  other, when the game says), counted on each player; the search filters them as the Log's lines. Returns the hits
  *  they name (serial -> null, filled by the caller's pass over the hits). */
-function playerStates(store, t1, t2, words, players) {
+function playerStates(store, t1, t2, query, players) {
   const wanted = new Map(), open = new Map(); // (a player's down waiting for its end)
   for (const e of store.events) {
     if (e.t > t2 && !open.size) break;
     const p = players.get(e.actor);
     if (!p || !(e.kind === "down" || e.kind === "wind" || e.kind === "dead" || e.kind === "up")) continue;
-    const counted = e.t >= t1 && e.t <= t2 && eventMatches(words, store, e, t(eventKey(e)));
+    const counted = e.t >= t1 && e.t <= t2 && eventMatches(query, store, e, t(eventKey(e)));
     if (e.kind === "down") {
       if (e.t > t2) { open.delete(e.actor); continue; }
       const d = { t: e.t, by: e.other, hit: e.hit, end: "", kill: -1, reviver: 0 };
@@ -270,13 +271,13 @@ function playersHtml(store, data) {
 }
 
 /** The Enemies tab's HTML. */
-function enemiesHtml(store, data, words, more) {
+function enemiesHtml(store, data, query, more) {
   const running = runningEffects(store);
   const list = [...data.victims.values()].map((x) => ({ ...x, pool: maxPool(store, x.id), total: [...x.parts.values()]
     .reduce((s, p) => s + p[0] + p[1] + p[2], 0) }));
   list.sort((a, b) => b.pool - a.pool || b.last - a.last);
   const shown = list.slice(0, ACTORS);
-  if (!shown.length) return `<div class="note">${esc(t(words.length ? "dmg.noMatch" : "dmg.quietWindow"))}</div>`;
+  if (!shown.length) return `<div class="note">${esc(t(!query.empty ? "dmg.noMatch" : "dmg.quietWindow"))}</div>`;
   // (an unknown pool - never seen on the map, an object: what it took stands for it)
   const sizeOf = (x) => x.pool || x.total;
   const biggest = Math.max(...shown.map(sizeOf), 1);
@@ -373,15 +374,15 @@ function healRowsHtml(store, p) {
 }
 
 /** The Recap's HTML. `state`: {tab: "enemies" or a player's id, more: Set(ids whose small rows are shown)}. */
-export function recapHtml(store, t1, t2, words = [], state = { tab: "enemies", more: new Set() }) {
-  const data = gatherRecap(store, t1, t2, words);
+export function recapHtml(store, t1, t2, query = NO_QUERY, state = { tab: "enemies", more: new Set() }) {
+  const data = gatherRecap(store, t1, t2, query);
   const ids = playerOrder(store);
   const tab = ids.includes(state.tab) ? state.tab : savedTab(store, ids, state.tab);
   const tabs = `<div class="mtools dmrecaptabs"><span class="seg">` +
     `<button data-dmrecap="enemies" class="${tab === "enemies" ? "on" : ""}">${esc(t("dmg.enemies"))}</button>` +
     ids.map((id) => `<button data-dmrecap="${id}" class="${tab === id ? "on" : ""}">${esc(actorName(store, id))}</button>`).join("") +
     `</span>${tab === "enemies" && ids.length === 1 ? playersHtml(store, data) : ""}</div>`;
-  return tabs + (tab === "enemies" ? enemiesHtml(store, data, words, state.more) : playerHtml(store, data, tab));
+  return tabs + (tab === "enemies" ? enemiesHtml(store, data, query, state.more) : playerHtml(store, data, tab));
 }
 
 /** A tab as saved (settings.ui.recapTab - "enemies", "me", a player's name: a session's ids aren't the next's) -> its

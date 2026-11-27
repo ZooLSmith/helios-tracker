@@ -10,8 +10,8 @@ export default {
   "viewers.title": "Depuis d'autres appareils : {n}",
   "viewers.unknown": "Adresse inconnue (un tunnel)",
   "panel.collapse": "Réduire",
+  "about.link": "À propos",
 
-  "msg.connecting": "Connexion au jeu…",
   "msg.loading": "Lecture de la carte dans les fichiers du jeu…",
   "msg.menu": "Dans le menu principal",
   "level.menu": "Menu principal",
@@ -429,6 +429,7 @@ export default {
   "dmg.view.recap": "Récap",
   "dmg.view.log": "Journal",
   "dmg.search": "Rechercher : un nom, une arme, un élément, critique...",
+  "search.tip": "Virgules : l'un des termes (rakk, bullymong). Les mots d'un terme : tous. -mot : les lignes qui l'ont écartées",
   "dmg.windowTip": "La période affichée, parmi les coups gardés : déplacez les poignées",
   "dmg.dealt": "Infligés",
   "dmg.taken": "Subis",

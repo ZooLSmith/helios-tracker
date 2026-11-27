@@ -92,7 +92,7 @@ button.act { cursor: pointer; margin-top: 6px; }
 /* The Settings tab (ui/panel.js GROUPS): a tab per group (the skill trees' .stabs, smaller - not segmented: it clashed
    with the rows' own choices, the user), a row per setting - its label on the left, its box / value / choices on the right; a slider and a list
    under them, the whole width */
-#setTabs { margin: 4px -12px 2px; padding: 0; } /* (the panel's whole width, as its own tabs) */
+#setTabs { margin: 4px -12px 2px; padding: 0 8px; } /* (as the panel's own tabs: the line its whole width, the buttons 8 px in) */
 #setTabs button { font-size: 11px; padding: 3px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spage { display: none; padding-top: 4px; }
 .spage.on { display: block; }
@@ -133,6 +133,10 @@ label.srow { cursor: pointer; }
 /* under the box it needs (--depth: under one that needs another - Lower under Rotate under Follow) */
 .srow.ssub { margin-left: calc(4px + (var(--depth, 1) - 1) * 12px); padding-left: 8px; border-left: 2px solid var(--panel-edge); }
 .btnrow button.act { flex: 1; margin-top: 0; }
+/* Perf's foot: the version, right, small and dim - the site's link, not shown as one until hovered (the user) */
+.sabout { margin-top: 10px; text-align: right; font-size: 11px; }
+#setAbout { color: var(--dim); text-decoration: none; font-variant-numeric: tabular-nums; }
+#setAbout:hover { color: var(--text); text-decoration: underline; }
 button.act:hover { border-color: var(--accent); }
 .hint { color: var(--dim); font-size: 11px; margin-top: 10px; }
 .players .pentry { padding: 3px 4px 4px; margin: 0 -4px 2px; border-radius: 3px; cursor: pointer; }

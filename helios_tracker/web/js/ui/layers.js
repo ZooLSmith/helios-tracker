@@ -118,6 +118,7 @@ function rowHtml(l) {
 }
 
 export function renderLayers() {
+  $("layerSearch").title = `${t("layers.searchTip")}\n\n${t("search.tip")}`; // (its own, then every search's syntax: query.js)
   const box = $("layers");
   // a category, a folder: only with something the game has in it (BL1's Map: its areas and fog aren't - the user)
   const present = (l) => layerInGame(l) && (!l.folder || LAYERS.some((c) => c.parent === l.id && layerInGame(c)));

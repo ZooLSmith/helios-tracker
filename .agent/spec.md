@@ -244,7 +244,7 @@ bottom-left message).
   be open). Buttons: All on / All off (every layer on the map) and Collapse (every category and
   folder folded, every settings panel closed). **Search** under them (`ui/layers.js`, `detail.js` findThings): what's on
   the map now (the Nearby list's things: objects, loot, pawns, point objectives / quest givers - hidden layers' too) whose
-  name holds every word (case, accents ignored), in the layers' place while typed: the closest to the tracked player
+  name matches the search (case, accents ignored; query.js, every search's - the mission log's, the damage log's: commas for any of several, "-word" to leave out), in the layers' place while typed: the closest to the tracked player
   first, at most 200 rows, each a link to its panel (a player: the inspector); refreshed from the frames (2/s), Esc clears.
   On the map: every result bracketed like the selection, in `--map-found` (magenta), still, no line (`draw.js` drawFound;
   hidden layers' too, whatever tab shows - while there's a query); the selected one keeps the selection's.

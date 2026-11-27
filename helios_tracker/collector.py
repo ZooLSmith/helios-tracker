@@ -25,7 +25,7 @@ from .amounts import pickup_amount
 from .damage import DamageLog
 from .inspector import (buff_info, card_keys, discoverable, element_frame, element_of, explosion_info, ground_item, is_gear,
                         plant_info, players_complete, players_parts, read_players)
-from . import games, levelmap, lootodds
+from . import games, levelmap, lootodds, updater
 from .gamedir import game_dir
 from .missions import MissionLog, mission_id
 from .missions import objective_index as _mission_index
@@ -588,6 +588,7 @@ class Collector:
                 level = {**level, "lv": self._level["lv"]}  # (the map thread's copy predates the area's level)
             self._level = level
             self.hub.publish("level", json.dumps({**level, "game": games.GAME.key, "features": self.session_features(),
+                                                  "version": ".".join(map(str, updater.RUNNING or ())),  # (Settings, Perf)
                                                   **({"lang": _language[0]} if _language and _language[0] else {})}))
 
     def session_features(self) -> list[str]:

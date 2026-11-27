@@ -25,13 +25,13 @@ export class LogIndex {
   /** The second (wall clock: the headings') a log time is in. */
   sec(ms) { return Math.floor((this.store.t0 + ms) / 1000); }
 
-  /** The counts brought up to date for `words` (searchWords'). */
-  sync(words) {
+  /** The counts brought up to date for a query (search.js searchQuery's). */
+  sync(query) {
     const s = this.store;
-    const key = `${s.generation}|${s.t0}|${s.capDrops}|${lang}|${words.join(" ")}`;
+    const key = `${s.generation}|${s.t0}|${s.capDrops}|${lang}|${query.key}`;
     if (key !== this.built) {
       this.built = key;
-      this.words = words;
+      this.query = query;
       this.counts = new Map(); // second -> lines matching in it
       this.memo = new Map(); // a hit's who / whom / what with / element / flags -> matches (the search's, per hit: costly)
       this.hitSerial = 0; this.eventSerial = 0; // the next ones not counted yet
@@ -65,14 +65,14 @@ export class LogIndex {
   bump(ms) { const sec = this.sec(ms); this.counts.set(sec, (this.counts.get(sec) || 0) + 1); }
 
   hitOk(b, i) {
-    if (!this.words.length) return true;
+    if (this.query.empty) return true;
     const c = b.cols, key = `${c.a[i]}|${c.v[i]}|${c.w[i]}|${c.e[i]}|${c.f[i]}`;
     let ok = this.memo.get(key);
-    if (ok === undefined) this.memo.set(key, ok = hitMatches(this.words, this.store, b.hit(i)));
+    if (ok === undefined) this.memo.set(key, ok = hitMatches(this.query, this.store, b.hit(i)));
     return ok;
   }
 
-  eventOk(e) { return e.hit < 0 && eventMatches(this.words, this.store, e, t(eventKey(e))); }
+  eventOk(e) { return e.hit < 0 && eventMatches(this.query, this.store, e, t(eventKey(e))); }
 
   /** A second's lines from t1 to t2, newest first ({hit} | {event}; a hit before an event at the same time). */
   lines(sec, t1, t2) {
@@ -80,7 +80,7 @@ export class LogIndex {
     const hits = [];
     if (from <= to) {
       s.eachHitBack(from, to, (h) => {
-        if (!this.words.length || hitMatches(this.words, s, h)) hits.push(h); // (the memo is for the counts' many)
+        if (this.query.empty || hitMatches(this.query, s, h)) hits.push(h); // (the memo is for the counts' many)
       });
     }
     const events = [], ev = s.events;

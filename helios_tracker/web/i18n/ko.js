@@ -10,8 +10,8 @@ export default {
   "viewers.title": "다른 기기에서 보는 중: {n}",
   "viewers.unknown": "알 수 없는 주소 (터널)",
   "panel.collapse": "접기",
+  "about.link": "정보",
 
-  "msg.connecting": "게임에 연결 중…",
   "msg.loading": "게임 파일에서 지도를 읽는 중…",
   "msg.menu": "메인 메뉴",
   "level.menu": "메인 메뉴",
@@ -429,6 +429,7 @@ export default {
   "dmg.view.recap": "요약",
   "dmg.view.log": "기록",
   "dmg.search": "검색: 이름, 무기, 속성, 치명타...",
+  "search.tip": "쉼표: 어느 하나라도 일치 (rakk, bullymong). 한 항목의 단어: 모두 일치. -단어: 그 단어가 있는 줄 제외",
   "dmg.windowTip": "표시할 시간(보관된 타격 안에서): 핸들을 끌기",
   "dmg.dealt": "준 피해",
   "dmg.taken": "받은 피해",

@@ -3,7 +3,7 @@
 import { $ } from "../dom.js";
 import { t } from "../i18n.js";
 
-let status = ["", "status.connecting"], message = ["msg.connecting"], paused = false;
+let status = ["", "status.connecting"], message = [null], paused = false;
 
 /** The box: the connection's state - once live, hidden unless the game is paused (then "Game paused"). */
 function renderStatus() {
@@ -14,6 +14,8 @@ function renderStatus() {
 
 export function setStatus(kind, key) {
   status = [kind, key];
+  // (the first time live: the loader's ring, turning in the middle until then, gone for good - base.css #loader)
+  if (kind === "live") document.documentElement.classList.add("connected");
   renderStatus();
 }
 

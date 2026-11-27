@@ -1,5 +1,6 @@
 // The mission log (the collector's "missionlog"): each mission's state, the tree, objective states.
 // Pure (no DOM): tested offline under Node.
+import { foldText, parseQuery, queryMatches } from "./query.js";
 
 /** Picked up and not handed in yet: the game's statuses between Active and Complete (every
  *  required objective done - probe_turnin.txt). */
@@ -134,19 +135,14 @@ export function missionAreas(missions) {
     .sort((a, b) => (a.area === "") - (b.area === "") || a.nodes[0].m.num - b.nodes[0].m.num);
 }
 
-/** Text folded for searching: lower case, accents dropped ("Ménage" -> "menage"). */
-export function foldText(s) {
-  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-}
-
-/** The missions matching a search (every word in the name, area, giver or turn-in), in mission
- *  order, as nodes { m, state } - locked ones too. */
+/** The missions matching a search (query.js: in the name, area, giver or turn-in), in mission order, as nodes
+ *  { m, state } - locked ones too. */
 export function searchMissions(missions, query) {
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
+  const q = parseQuery(query);
+  if (q.empty) return [];
   const byId = new Map(missions.map((m) => [m.i, m]));
   return missions
-    .filter((m) => { const text = foldText([m.n, m.area, m.giver, m.turnin].join(" ")); return words.every((w) => text.includes(w)); })
+    .filter((m) => queryMatches(q, foldText([m.n, m.area, m.giver, m.turnin].join(" "))))
     .sort((a, b) => a.num - b.num)
     .map((m) => ({ m, state: missionState(m, byId), children: [] }));
 }

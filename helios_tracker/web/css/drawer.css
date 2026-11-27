@@ -9,7 +9,8 @@
 .ihead .sub { color: var(--dim); font-size: 12px; margin-top: 2px; }
 .iclose { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px; }
 .iclose:hover { color: var(--text); }
-.tabs { display: flex; gap: 2px; margin-top: 10px; border-bottom: 1px solid var(--panel-edge); }
+/* (its line the drawer's whole width, the buttons 8 px in from its edges: the left panel's tabs' look) */
+.tabs { display: flex; gap: 2px; margin: 10px -12px 0; padding: 0 8px; border-bottom: 1px solid var(--panel-edge); }
 .tabs button { background: none; border: 0; color: var(--dim); font: inherit; padding: 6px 10px; cursor: pointer;
   border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
@@ -83,6 +84,9 @@
 .skill .tier { color: var(--dim); font-size: 11px; width: 34px; }
 /* one tab per skill tree: like the inspector's tabs */
 .stabs { display: flex; gap: 2px; margin: 6px 0 8px; border-bottom: 1px solid var(--panel-edge); }
+/* in the drawer's body (a machine's kinds, the skill trees): the line to its edges too - left over its 12 px padding,
+   right over its 6 px (the scrollbar's room after it: out of reach), the buttons 8 px in as the tabs above */
+#inspector .ibody .stabs { margin-left: -12px; margin-right: -6px; padding: 0 2px 0 8px; }
 .stabs button { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: baseline; gap: 4px;
   background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--dim);
   font: inherit; font-size: 12px; padding: 5px 4px; cursor: pointer; white-space: nowrap; }

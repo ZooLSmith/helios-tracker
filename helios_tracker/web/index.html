@@ -12,6 +12,7 @@
 </head>
 <body>
 <canvas id="map"></canvas>
+<div id="loader"></div>
 <div id="msg"></div>
 <div id="panel">
   <div class="head">
@@ -53,7 +54,7 @@
     <div class="btnrow">
       <button class="act" id="layersAll" data-i18n="layers.all" data-i18n-title="layers.allTip"></button><button class="act" id="layersNone" data-i18n="layers.none" data-i18n-title="layers.noneTip"></button><button class="act" id="layersClose" data-i18n="layers.closeAll" data-i18n-title="layers.closeAllTip"></button>
     </div>
-    <input type="search" id="layerSearch" class="msearch" data-i18n-placeholder="layers.search" data-i18n-title="layers.searchTip">
+    <input type="search" id="layerSearch" class="msearch" data-i18n-placeholder="layers.search">
     <div id="layerFound" class="pscroll" hidden></div>
     <div id="layers" class="pscroll"></div>
     </section>
@@ -77,8 +78,8 @@
 <div id="viewers" hidden><span data-icon="viewers"></span><span id="viewersN"></span></div>
 <button id="north" data-icon="compass" data-i18n-title="view.northTip" hidden></button>
 <script type="module">
-  import { start } from "./js/main.js";
-  start();
+  // (a dynamic import: a module that fails to load - a dropped connection - or a start that throws shows on the loader)
+  import("./js/main.js").then((m) => m.start()).catch((e) => { document.documentElement.classList.add("failed"); throw e; });
 </script>
 </body>
 </html>

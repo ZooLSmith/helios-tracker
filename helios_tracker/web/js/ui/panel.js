@@ -52,7 +52,7 @@ const GROUPS = [
     { kind: "select", key: "lang", label: "view.language" },
   ] },
   // what the page costs (the user): its redraws, the damage log's memory; and the page's background (OBS)
-  { key: "perf", head: "h.performance", rows: [
+  { key: "perf", head: "h.performance", foot: () => aboutHtml(), rows: [
     { kind: "select", key: "motion", label: "view.motionLabel", tip: "view.motionTip" },
     // (the page around the map: 0 % for OBS - the user's place for it, in Perf)
     { kind: "range", key: "bgOpacity", label: "view.bgOpacity", tip: "view.bgOpacityTip" },
@@ -104,7 +104,13 @@ function rowHtml(r) {
 const tabsHtml = () => GROUPS.map((g) => `<button data-stab="${g.key}"${g.tip ? ` data-i18n-title="${g.tip}"` : ""}></button>`).join("");
 /** A tab's word: its group's heading (in capitals in the catalogs) as a word - "WHO": "Who". */
 const tabWord = (g) => { const w = t(g.head).toLocaleLowerCase(); return w.charAt(0).toLocaleUpperCase() + w.slice(1); };
-const pagesHtml = () => GROUPS.map((g) => `<div class="spage" data-stab="${g.key}">${g.rows.map(rowHtml).join("")}</div>`).join("");
+const pagesHtml = () => GROUPS.map((g) => `<div class="spage" data-stab="${g.key}">${g.rows.map(rowHtml).join("")}${g.foot?.() || ""}</div>`).join("");
+
+// Perf's foot (the user): "v0.3.0 · About", a quiet link to the site (the page about the mod) (the level message's: renderVersion - empty until the game's first)
+const SITE = "https://helios-tracker.zoolsmith.com/";
+const aboutHtml = () => `<div class="sabout"><a id="setAbout" href="${SITE}" target="_blank" rel="noopener" title="${SITE}">` +
+  `<span id="setVersion"></span><span data-i18n="about.link">${esc(t("about.link"))}</span></a></div>`;
+export function renderVersion(v) { $("setVersion").textContent = v ? `v${v} · ` : ""; }
 
 /** The Settings tab's own tab shown: the one picked (settings.ui.settingsTab), Who if it's not one. */
 function showSettingsTab(key = settings.ui.settingsTab) {

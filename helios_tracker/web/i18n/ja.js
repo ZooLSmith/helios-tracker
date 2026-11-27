@@ -10,8 +10,8 @@ export default {
   "viewers.title": "他のデバイスから閲覧中: {n}",
   "viewers.unknown": "不明なアドレス（トンネル）",
   "panel.collapse": "たたむ",
+  "about.link": "概要",
 
-  "msg.connecting": "ゲームに接続中…",
   "msg.loading": "ゲームファイルからマップを読み込み中…",
   "msg.menu": "メインメニュー",
   "level.menu": "メインメニュー",
@@ -429,6 +429,7 @@ export default {
   "dmg.view.recap": "まとめ",
   "dmg.view.log": "ログ",
   "dmg.search": "検索：名前、武器、属性、クリティカル…",
+  "search.tip": "カンマ: いずれかの語に一致 (rakk, bullymong)。1 つの語の単語: すべて一致。-単語: それを含む行を除外",
   "dmg.windowTip": "表示する時間（保持中のヒット内）：ハンドルをドラッグ",
   "dmg.dealt": "与ダメージ",
   "dmg.taken": "被ダメージ",

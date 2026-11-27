@@ -10,8 +10,8 @@ export default {
   "viewers.title": "Desde otros dispositivos: {n}",
   "viewers.unknown": "Dirección desconocida (un túnel)",
   "panel.collapse": "Plegar",
+  "about.link": "Acerca de",
 
-  "msg.connecting": "Conectando con el juego…",
   "msg.loading": "Leyendo el mapa de los archivos del juego…",
   "msg.menu": "En el menú principal",
   "level.menu": "Menú principal",
@@ -429,6 +429,7 @@ export default {
   "dmg.view.recap": "Resumen",
   "dmg.view.log": "Registro",
   "dmg.search": "Buscar: un nombre, un arma, un elemento, crítico...",
+  "search.tip": "Comas: cualquiera de los términos (rakk, bullymong). Las palabras de un término: todas. -palabra: fuera las líneas que la tienen",
   "dmg.windowTip": "El periodo mostrado, dentro de los golpes guardados: arrastra los controles",
   "dmg.dealt": "Hecho",
   "dmg.taken": "Recibido",

@@ -40,6 +40,7 @@ export function start() {
   applyI18n();
   renderTargets();
   refreshStatus();
+  document.documentElement.classList.add("ready"); // (its words in: the panels shown - base.css)
   connect();
   invalidate();
 }

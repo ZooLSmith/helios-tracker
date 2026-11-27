@@ -30,7 +30,8 @@ import { LogIndex, eventKey } from "./logindex.js";
 import { animateRealtime, buildRealtime, updateRealtime } from "./realtime.js";
 import { bindRecap, recapHtml } from "./recap.js";
 import { TAGS, actorHtml, actorName, actorOnMap, clockText, defName, pathSection, watchIcons, whatIcons } from "./parts.js";
-import { eventMatches, hitMatches, searchWords } from "./search.js";
+import { NO_QUERY } from "../query.js";
+import { eventMatches, hitMatches, searchQuery } from "./search.js";
 import { FLAG, damageStore } from "./store.js";
 import { virtualList } from "./vlist.js";
 import { bindRange, rangeHtml, refreshRange, windowSpan } from "./window.js";
@@ -70,7 +71,7 @@ export function renderDamageView(resetScroll) {
     const tabs = `<div class="mtools"><span class="seg">` + VIEWS.map((v) =>
       `<button data-dmview="${v}" class="${v === view ? "on" : ""}">${esc(t("dmg.view." + v))}</button>`).join("") + `</span></div>`;
     const filters = view === "realtime" ? ""
-      : `<input type="search" id="dmSearch" class="msearch" placeholder="${esc(t("dmg.search"))}"` +
+      : `<input type="search" id="dmSearch" class="msearch" placeholder="${esc(t("dmg.search"))}" title="${esc(t("search.tip"))}"` +
         ` value="${esc(S.damageView.query || "")}">${rangeHtml()}`;
     body.innerHTML = `<div class="mfilters">${tabs}${filters}</div><div id="dmList" class="damage"></div>` +
       `<button class="mtotop" id="dmToTop" title="${esc(t("mlog.toTop"))}">${icon("chevronUp")}</button>`;
@@ -128,14 +129,14 @@ function drawList(resetScroll) {
   if (!list) return;
   const store = damageStore;
   if (viewOf() === "realtime") { updateRealtime(store); return; }
-  const [t1, t2] = windowSpan(store), words = searchWords(S.damageView.query || "");
+  const [t1, t2] = windowSpan(store), query = searchQuery(S.damageView.query || "");
   list.style.setProperty("--dmamt", amountWidth(store.maxHit)); // (as wide as the biggest hit yet: amount.js)
   if (vlist) {
-    const rows = logIndex.sync(words).window(t1, t2);
+    const rows = logIndex.sync(query).window(t1, t2);
     if (rows.total) vlist.set(rows.total, (i) => itemHtml(store, rows.row(i)), { reset: resetScroll, key: rows.key, find: rows.find });
-    else vlist.set(1, () => emptyHtml(store, words), { reset: resetScroll });
+    else vlist.set(1, () => emptyHtml(store, query), { reset: resetScroll });
   } else {
-    const html = recapHtml(store, t1, t2, words, S.damageView);
+    const html = recapHtml(store, t1, t2, query, S.damageView);
     if (html !== listShown) { listShown = html; list.innerHTML = html; }
     if (resetScroll) list.scrollTop = 0;
   }
@@ -201,13 +202,13 @@ export const itemHtml = (store, item) => (!item ? `<div class="dmrow"></div>`
   : item.head != null ? `<div class="dmtime">${esc(clockText(store, item.head * 1000 - store.t0))}</div>`
   : item.hit ? hitHtml(store, item.hit) : eventHtml(store, item.event));
 
-const emptyHtml = (store, words) =>
-  `<div class="note">${esc(t(words.length ? "dmg.noMatch" : store.count ? "dmg.quietWindow" : "dmg.none"))}</div>`;
+const emptyHtml = (store, query) =>
+  `<div class="note">${esc(t(!query.empty ? "dmg.noMatch" : store.count ? "dmg.quietWindow" : "dmg.none"))}</div>`;
 
 /** The log's first `rows` rows as one HTML (the tests'). */
-export function linesHtml(store, rows, t1 = -Infinity, t2 = Infinity, words = []) {
-  const win = new LogIndex(store).sync(words).window(t1, t2);
+export function linesHtml(store, rows, t1 = -Infinity, t2 = Infinity, query = NO_QUERY) {
+  const win = new LogIndex(store).sync(query).window(t1, t2);
   let html = "";
   for (let i = 0; i < Math.min(rows, win.total); i++) html += itemHtml(store, win.row(i));
-  return html || emptyHtml(store, words);
+  return html || emptyHtml(store, query);
 }

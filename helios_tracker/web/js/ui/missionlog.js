@@ -202,7 +202,7 @@ function treeHtml() {
   const closed = foldOf("missionFold") !== "filters", query = S.missionView.query || "";
   // the filters fold away (the header's chevron: listfold.js)
   return `<div class="mfilters${closed ? " closed" : ""}">` +
-    `<input type="search" id="mSearch" class="msearch" placeholder="${esc(t("mlog.search"))}" value="${esc(query)}">` +
+    `<input type="search" id="mSearch" class="msearch" placeholder="${esc(t("mlog.search"))}" title="${esc(t("search.tip"))}" value="${esc(query)}">` +
     `<div class="mtools"><span class="seg">` + GROUPINGS.map((g) =>
     `<button data-mgroup="${g}" class="${g === grouping ? "on" : ""}">${esc(t("mlog.by." + g))}</button>`).join("") + `</span>` +
     (grouping === "best" ? "" : `<label class="row mlocked"><input type="checkbox" id="mShowLocked"${showLocked ? " checked" : ""}>` +

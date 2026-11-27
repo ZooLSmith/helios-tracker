@@ -10,8 +10,8 @@ export default {
   "viewers.title": "其他裝置觀看中：{n}",
   "viewers.unknown": "未知位址（通道）",
   "panel.collapse": "收合",
+  "about.link": "關於",
 
-  "msg.connecting": "正在連線到遊戲…",
   "msg.loading": "正在從遊戲檔案讀取地圖…",
   "msg.menu": "在主選單",
   "level.menu": "主選單",
@@ -429,6 +429,7 @@ export default {
   "dmg.view.recap": "回顧",
   "dmg.view.log": "記錄",
   "dmg.search": "搜尋：名稱、武器、元素、暴擊…",
+  "search.tip": "逗號：符合任一條件（rakk, bullymong）。同一條件中的詞：全部符合。-詞：排除含有它的行",
   "dmg.windowTip": "顯示的時間（保留的命中之內）：拖曳把手",
   "dmg.dealt": "造成",
   "dmg.taken": "承受",

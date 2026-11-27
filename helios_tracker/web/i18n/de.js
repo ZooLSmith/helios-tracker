@@ -10,8 +10,8 @@ export default {
   "viewers.title": "Von anderen Geräten: {n}",
   "viewers.unknown": "Unbekannte Adresse (ein Tunnel)",
   "panel.collapse": "Einklappen",
+  "about.link": "Über",
 
-  "msg.connecting": "Verbinde mit dem Spiel…",
   "msg.loading": "Lese die Karte aus den Spieldateien…",
   "msg.menu": "Im Hauptmenü",
   "level.menu": "Hauptmenü",
@@ -429,6 +429,7 @@ export default {
   "dmg.view.recap": "Rückblick",
   "dmg.view.log": "Protokoll",
   "dmg.search": "Suchen: ein Name, eine Waffe, ein Element, krit...",
+  "search.tip": "Kommas: einer der Begriffe (rakk, bullymong). Die Wörter eines Begriffs: alle. -Wort: Zeilen damit ausgeblendet",
   "dmg.windowTip": "Der gezeigte Zeitraum, innerhalb der behaltenen Treffer: Griffe ziehen",
   "dmg.dealt": "Ausgeteilt",
   "dmg.taken": "Erlitten",

@@ -12,7 +12,8 @@ import { drawBars } from "./playerinfo.js";
 import { renderPlayers } from "./players.js";
 import { oddsHtml } from "./odds.js";
 import { machineStockHtml } from "./shops.js";
-import { foldText, missionItemNotYet, missionsById } from "../missions.js";
+import { missionItemNotYet, missionsById } from "../missions.js";
+import { foldText, parseQuery, queryMatches } from "../query.js";
 
 /** Opens an object's / marker's panel. From the vending machines' list: a back button to it (`back`: that machine
  *  first on return - shops.js); from the damage log: to it, as it was (its state - damage/view.js). */
@@ -111,15 +112,15 @@ function nearby(it) {
   return out.sort((a, b) => a.d - b.d);
 }
 
-/** The map things whose name holds every word of `query` (case and accents ignored: missions.js foldText), with their
+/** The map things whose name matches `query` (query.js: commas, -word; case and accents ignored), with their
  *  distance across from `at` (a position; none: d null), the closest first, then by name: [{ item, kind, d }] - the
  *  Layers tab's search. */
 export function findThings(things, query, at) {
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
+  const q = parseQuery(query);
+  if (q.empty) return [];
   const now = performance.now();
   return things.map(({ item, kind }) => ({ item, kind, name: foldText(nameText(thingNamed(item, kind))) }))
-    .filter(({ name }) => words.every((w) => name.includes(w)))
+    .filter(({ name }) => queryMatches(q, name))
     .map(({ item, kind, name }) => {
       const pos = thingPos(item, now);
       return { item, kind, name, d: at ? Math.hypot(pos.x - at.x, pos.y - at.y) : null };
