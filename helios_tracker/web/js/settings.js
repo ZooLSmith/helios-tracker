@@ -35,7 +35,7 @@ export function defaults() {
       // (the compositor, the GPU) than the monitor's rate
       motion: 30,
       // how see-through the map's background / the map image / the panels are, % (look.js)
-      bgOpacity: 100, mapOpacity: 100, panelOpacity: 90,
+      bgOpacity: 100, mapOpacity: 50, panelOpacity: 90,
       uiScale: 100, // the interface size, % (70-200: look.js)
       markerScale: 100, // every map marker's size (and its label, bars), % (50-200: look.js)
       theme: "default", // the page's colours (look.js THEMES; themes.css)
@@ -54,6 +54,8 @@ export function defaults() {
       closedInfo: [], // the Info tab's sections folded (their data-sec: "mission", "shops", "players")
       shopTab: "weapons", // the vending machines' tab (a machine kind: shops.py KINDS)
       damageTab: "realtime", // the damage log's tab in the drawer: "realtime" / "recap" / "log" (damage/view.js)
+      skillTab: 0, // the Skills tab's tree, by its place (0 left, 1 middle, 2 right) - the last picked (ui/skills.js)
+      recapTab: "enemies", // the Recap's own tab: "enemies", "me" or a player's name (ids are a session's - damage/recap.js)
       damageFrom: 0, damageTo: 1, // Recap's and Log's time range: its ends as shares of the track (Keep hits for), the last picked (damage/window.js)
       // what the drawer shows, reopened on a refresh (ui/drawer.js): {} (closed), { k: "player", name },
       // { k: "mission", id } ("": the list), { k: "shops", id } ("": no machine first), { k: "detail", kind, id },

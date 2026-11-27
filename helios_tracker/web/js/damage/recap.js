@@ -18,14 +18,16 @@
 //   who revived them when the event says (damage.py: a revive by another player not read yet - notes.md).
 // One's own damage on oneself left out everywhere (the user); a heal in no damage total.
 import { esc } from "../dom.js";
+import { hasFeature } from "../game.js";
 import { num, t } from "../i18n.js";
+import { saveSettings, settings } from "../settings.js";
 import { tipSections } from "../ui/hovertip.js";
 import { amountText, isShortened } from "./amount.js";
 import { barHtml, partLabel, percentText } from "./bars.js";
 import { eventKey } from "./logindex.js";
 import { actorHtml, actorName, clockText, defName, elementIcon, isPlayer, maxPool, pathSection, playerOrder, sourceColor, whatIcons } from "./parts.js";
 import { eventMatches, hitMatches } from "./search.js";
-import { FLAG, contribution, isHeal } from "./store.js";
+import { FLAG, contribution, damageStore, isHeal } from "./store.js";
 
 const ACTORS = 100; // cards at most
 const FOLD_SHARE = 0.02; // a row under this share of what its actor took: folded (design.md: ~2 %, to tune)
@@ -290,43 +292,45 @@ function enemiesHtml(store, data, words, more) {
   }).join("");
 }
 
-/** A player's numbers: tiles in three groups (offense, survival, support), always all of them - an empty one a dim
- *  dash: every player's card the same shape (the user, 2026-11-27). */
-function tilesHtml(store, p) {
+/** A player's tab (the tab says whose: no card of theirs around it - the user): a card per section, each its tiles -
+ *  always all of them, an empty one a dim dash: every player's tab the same shape (the user, 2026-11-27) - and its
+ *  lists: offense (dealt, contribution, slag, kills, crits; a row per weapon), survival (taken, downed, second wind,
+ *  bled out, revived; the downs), the revives (when there are), healing (given, received; a row per healer > healed). */
+function playerHtml(store, data, id) {
+  const p = data.players.get(id);
+  if (!p) return `<div class="note">${esc(t("dmg.quietWindow"))}</div>`;
   const count = (x) => (x ? num(x) : "");
   // (an amount: shortened - 1.8M -, its exact number in the tooltip, as the rows')
   const amount = (label, x, cls = "", note = "") => [label, x ? amountText(x) : "", cls,
     note || (x && isShortened(x)) ? tipSections(label, [{ kind: "meta", lines: [note] },
       { kind: "stats", lines: [x && isShortened(x) ? num(Math.round(x)) : ""] }]) : ""];
-  const groups = [
-    ["dmg.offense", [amount(t("dmg.dealt"), p.dealt, "", t("dmg.dealtTip")), amount(t("dmg.contribution"), p.contrib, "", t("dmg.contributionTip")),
-      amount(partLabel(store, 2), p.slag), [t("dmg.kills"), count(p.kills)],
-      [t("dmg.crits"), p.shots ? percentText(p.crits, p.shots) : ""]]],
-    ["dmg.survival", [amount(t("dmg.taken"), p.taken), [t("dmg.downed"), count(p.downed), "bad"],
-      [t("dmg.wind"), count(p.winds), "heal"], [t("dmg.bledOut"), count(p.bled), "bad"], [t("dmg.revived"), count(p.revived)]]],
-    ["dmg.support", [amount(t("dmg.healGiven"), p.healed, "heal"), amount(t("dmg.healReceived"), p.received, "heal")]],
-  ];
-  return `<div class="dmtiles">` + groups.map(([key, tiles]) => `<div class="dmsubhead">${esc(t(key))}</div><div class="dmtrow">` +
-    tiles.map(([label, text, cls = "", tip = ""]) => `<span class="dmtile${text ? (cls ? ` ${cls}` : "") : " none"}"${tip}>` +
-      `<b>${esc(text || "–")}</b><span class="dmstatl">${esc(label)}</span></span>`).join("") + `</div>`).join("") + `</div>`;
+  const card = (key, tiles, lists) => `<div class="dmcard dmsec"><div class="dmsubhead">${esc(t(key))}</div>` + (!tiles.length ? lists
+    : `<div class="dmtrow">` + tiles.map(([label, text, cls = "", tip = ""]) => `<span class="dmtile${text ? (cls ? ` ${cls}` : "") : " none"}"${tip}>` +
+      `<b>${esc(text || "–")}</b><span class="dmstatl">${esc(label)}</span></span>`).join("") + `</div>${lists}`) + `</div>`;
+  return card("dmg.offense", [amount(t("dmg.dealt"), p.dealt, "", t("dmg.dealtTip")),
+    amount(t("dmg.contribution"), p.contrib, "", t("dmg.contributionTip")),
+    // (slag's tile in a game with slag only - the Pre-Sequel's, the original's have none: game.js, games SLAG)
+    ...(hasFeature("slag") ? [amount(partLabel(store, 2), p.slag)] : []), [t("dmg.kills"), count(p.kills)], [t("dmg.crits"), p.shots ? percentText(p.crits, p.shots) : ""]], weaponRowsHtml(store, p)) +
+    card("dmg.survival", [amount(t("dmg.taken"), p.taken), [t("dmg.downed"), count(p.downed), "bad"],
+      [t("dmg.wind"), count(p.winds), "heal"], [t("dmg.bledOut"), count(p.bled), "bad"], [t("dmg.revived"), count(p.revived)]],
+    downRowsHtml(store, p, data.hits)) +
+    // (the revives: a card of their own - the user -, only when there are: no tiles to keep the shape of)
+    (p.revives.length ? card("dmg.revives", [], reviveRowsHtml(store, p)) : "") +
+    card("dmg.healed", [amount(t("dmg.given"), p.healed, "heal"), amount(t("dmg.received"), p.received, "heal")], healRowsHtml(store, p));
 }
 
-/** A player's tab's HTML: their tiles, then a row per weapon, their healing, their downs, the revives they're in. */
-function playerHtml(store, data, id) {
-  const p = data.players.get(id);
-  if (!p) return `<div class="note">${esc(t("dmg.quietWindow"))}</div>`;
-  const head = `<div class="dmcard"><div class="dmentry open"><span class="dmwho">${actorHtml(store, id)}</span></div>` + tilesHtml(store, p);
+/** A player's weapons: a row each (what with - its icons, its name -, its share of what they dealt, hits, amount). */
+function weaponRowsHtml(store, p) {
   const rows = [...p.rows.values()].sort((a, b) => b.amount - a.amount);
-  const rest = healRowsHtml(store, p) + downRowsHtml(store, p, data.hits) + reviveRowsHtml(store, p);
-  if (!rows.length) return head + (rest || `<div class="note">${esc(t("dmg.quietWindow"))}</div>`) + `</div>`;
-  return head + `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.weapons"))}</div>` + rows.map((r) => {
+  if (!rows.length) return "";
+  return `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.weapons"))}</div>` + rows.map((r) => {
     const what = defName(store.whats.get(r.w)), el = store.elements.get(r.e);
     const tip = tipSections(what || "?", [{ kind: "stats", lines: [isShortened(r.amount) ? num(Math.round(r.amount)) : "",
       el?.eln || "", r.crits ? t("dmg.critsN", { n: r.crits }) : "", r.kills ? `${t("dmg.kills")}: ${num(r.kills)}` : ""] }, pathSection(store, r.w)]);
     return `<div class="dmsrow${r.kills ? " kill" : ""}"${tip}><span class="dmwho">${whatIcons(store, r.w, r.e) || `<span class="dmwhat"></span>`}` +
       `<span class="nm">${esc(what || "?")}</span></span><span class="dmtags"><span class="dmtag">${esc(percentText(r.amount, p.dealt))}</span></span>` +
       `<span class="dmcount">${esc(countText(r))}</span><span class="dmamt">${esc(amountText(r.amount))}</span></div>`;
-  }).join("") + `</div>` + rest + `</div>`;
+  }).join("") + `</div>`;
 }
 
 /** A player's downs, the latest first: who / what downed them, how it ended (a second wind - the kill in its tooltip -,
@@ -351,7 +355,7 @@ function downRowsHtml(store, p, hits) {
 /** The revives a player is in, the latest first: who revived whom (the reviver when the game says), when ("" none). */
 function reviveRowsHtml(store, p) {
   if (!p.revives.length) return "";
-  return `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.revives"))}</div>` + [...p.revives].reverse().map((r) =>
+  return `<div class="dmrows">` + [...p.revives].reverse().map((r) =>
     `<div class="dmsrow"><span class="dmwho">${r.a ? `${actorHtml(store, r.a)}<span class="dmarrow">›</span>` : ""}${actorHtml(store, r.v)}</span>` +
     `<span class="dmtags"><span class="dmtag heal">${esc(t("dmg.revived"))}</span></span>` +
     `<span class="dmcount">${esc(clockText(store, r.t))}</span><span class="dmamt"></span></div>`).join("") + `</div>`;
@@ -361,7 +365,7 @@ function reviveRowsHtml(store, p) {
 function healRowsHtml(store, p) {
   if (!p.heals.size) return "";
   const rows = [...p.heals.values()].sort((a, b) => b.amount - a.amount);
-  return `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.healed"))}</div>` + rows.map((r) =>
+  return `<div class="dmrows">` + rows.map((r) =>
     `<div class="dmsrow"><span class="dmwho">${actorHtml(store, r.a)}<span class="dmarrow">›</span>${actorHtml(store, r.v)}</span>` +
     `<span class="dmtags"></span>` +
     `<span class="dmamt heal">${esc(amountText(r.amount))}</span></div>`).join("") + `</div>`;
@@ -371,12 +375,19 @@ function healRowsHtml(store, p) {
 export function recapHtml(store, t1, t2, words = [], state = { tab: "enemies", more: new Set() }) {
   const data = gatherRecap(store, t1, t2, words);
   const ids = playerOrder(store);
-  const tab = ids.includes(state.tab) ? state.tab : "enemies";
+  const tab = ids.includes(state.tab) ? state.tab : savedTab(store, ids, state.tab);
   const tabs = `<div class="mtools dmrecaptabs"><span class="seg">` +
     `<button data-dmrecap="enemies" class="${tab === "enemies" ? "on" : ""}">${esc(t("dmg.enemies"))}</button>` +
     ids.map((id) => `<button data-dmrecap="${id}" class="${tab === id ? "on" : ""}">${esc(actorName(store, id))}</button>`).join("") +
     `</span>${tab === "enemies" && ids.length === 1 ? playersHtml(store, data) : ""}</div>`;
   return tabs + (tab === "enemies" ? enemiesHtml(store, data, words, state.more) : playerHtml(store, data, tab));
+}
+
+/** A tab as saved (settings.ui.recapTab - "enemies", "me", a player's name: a session's ids aren't the next's) -> its
+ *  id now ("enemies" when that player isn't in the log). */
+function savedTab(store, ids, key) {
+  if (key === "me") return ids.find((id) => store.actors.get(id)?.k === "me") ?? "enemies";
+  return ids.find((id) => store.actors.get(id)?.k !== "me" && actorName(store, id) === key) ?? "enemies";
 }
 
 /** The Recap's clicks (on its list, delegated): its tabs, "+ N more" shows / hides an enemy's small rows. */
@@ -386,8 +397,13 @@ export function bindRecap(list, state, changed) {
     if (more) {
       const id = Number(more.dataset.dmmore);
       if (state.more.has(id)) state.more.delete(id); else state.more.add(id);
-    } else if (tab) state.tab = tab.dataset.dmrecap === "enemies" ? "enemies" : Number(tab.dataset.dmrecap);
-    else return;
+    } else if (tab) {
+      state.tab = tab.dataset.dmrecap === "enemies" ? "enemies" : Number(tab.dataset.dmrecap);
+      // (kept for the next time - the user: as the other tabs are; by what lasts - "me", a name -, not by id)
+      const def = state.tab === "enemies" ? null : damageStore.actors.get(state.tab);
+      settings.ui.recapTab = !def ? "enemies" : def.k === "me" ? "me" : actorName(damageStore, state.tab);
+      saveSettings();
+    } else return;
     changed();
   };
 }

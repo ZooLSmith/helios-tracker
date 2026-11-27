@@ -541,3 +541,14 @@ recap.js took its rows):** three tabs in the drawer, one job each (view.js, sett
   map's brackets and line to it; parts.js actorOnMap - not a player, not a dead one: its map id, an address, may be
   another's by now). Next, agreed for later: where it died - only on the killing blow (or a "died" event), the
   level and x / y / z kept with it, so a dead enemy's line can still show where.
+
+## Colourblind-friendly rarities (parked)
+
+- The game's own mode (Options > COLORBLIND MODE: Off / Deuteranopia / Protanopia / Tritanopia; WillowMenu.int
+  `[ColorBlindDisplayModes]`, the same in the Pre-Sequel): "Modify loot beam colors and display item color in the item
+  card" - a colour's name on the card (WillowGame.int `[ColorBlindLootColors]`: Tan, White, Green... translated).
+- It changes the rarity colour data itself (the user, 2026-11-27): the table the mod reads (items.py rarity_table) is
+  the host's colours as set in their game - a reload with the mode on sends its palette. Not a per-viewer choice, so
+  not followed: the page doesn't know the mode, and a viewer's needs aren't the host's.
+- Maybe later, as part of a wider colour picker (the user): most of the page's colours picked per viewer - the theme's
+  tokens, the map markers' (LAYER_COLOR...), the rarities' over the game's - saved with the settings.

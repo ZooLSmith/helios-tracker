@@ -3,7 +3,7 @@ import { esc, nameHtml } from "../dom.js";
 import { num, numUpTo, t } from "../i18n.js";
 import { cleanGameText as cleanText, nameText } from "../model.js";
 import { icon } from "../icons.js";
-import { S } from "../state.js";
+import { settings } from "../settings.js";
 import { tipAttrs, tipSections } from "./hovertip.js";
 
 /** A skill's stat line as the game shows it (inspector.py _skill_stats: the game's text and value): the value
@@ -89,10 +89,10 @@ export function skillsHtml(p) {
   // shown - unless no tree has a layout, then everything is listed as a fallback
   const trees = p.skills.filter((b) => b.tiers && b.tiers.length && !b.root);
   if (trees.length) {
-    const most = trees.reduce((best, b, i) => (b.pts > trees[best].pts ? i : best), 0);
-    const sel = S.skillTab == null ? most : Math.min(Math.max(0, S.skillTab), trees.length - 1);
+    // (the tree last picked, by its place - kept: the user; not the one with the most points: it took over on a refresh)
+    const sel = Math.min(Math.max(0, settings.ui.skillTab || 0), trees.length - 1);
     html += `<div class="stabs">` + trees.map((b, i) =>
-      `<button data-stab="${i}" class="tree${Math.min(i, 2)}${i === sel ? " on" : ""}" title="${esc(nameText(b))}">` + // (its tree's colour)
+      `<button data-stab="${i}" class="tree${Math.min(i, 2)}${i === sel ? " on" : ""}${b.pts ? "" : " empty"}" title="${esc(nameText(b))}">` + // (its tree's colour)
       `${b.n ? nameHtml(b) : `<span class="nm">${esc(t("skills.other"))}</span>`}` +
       `<span class="spts">· ${esc(num(b.pts))}</span></button>`).join("") + `</div>`;
     html += `<div class="branch">${skillGrid(trees[sel], sel)}</div>`;

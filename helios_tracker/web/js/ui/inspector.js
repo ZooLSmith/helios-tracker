@@ -26,7 +26,6 @@ export function openInspector(id) {
   S.missionView = null;
   S.shopView = null;
   S.damageView = null;
-  S.skillTab = null; // back to their tree with the most points
   $("inspector").classList.add("open");
   saveDrawer();
   renderPlayers();
@@ -97,7 +96,7 @@ export function renderInspector(resetScroll) {
   body.dataset.info = tab === "info" ? html : "";
   body.scrollTop = resetScroll ? 0 : scroll;
   for (const b of body.querySelectorAll(".stabs button")) {
-    b.onclick = () => { S.skillTab = +b.dataset.stab; renderInspector(); };
+    b.onclick = () => { settings.ui.skillTab = +b.dataset.stab; saveSettings(); renderInspector(); };
   }
   bindItems(body);
 }
@@ -168,7 +167,7 @@ export function refreshPlayerInfo(now) {
 
 export function initInspector() {
   for (const b of $("itabs").querySelectorAll("button")) {
-    b.onclick = () => { settings.ui.inspectorTab = b.dataset.tab; saveSettings(); S.skillTab = null; renderInspector(true); };
+    b.onclick = () => { settings.ui.inspectorTab = b.dataset.tab; saveSettings(); renderInspector(true); };
   }
   $("iclose").onclick = closeInspector;
   // the Info tab's "Track": that player as "Who" (Settings), like choosing them there; then "Follow": the Settings

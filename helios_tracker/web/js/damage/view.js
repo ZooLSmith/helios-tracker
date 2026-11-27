@@ -45,7 +45,7 @@ const logIndex = new LogIndex(damageStore);
 
 /** Opens the damage log (`state`: as it was - back from a panel opened from it). */
 export function openDamageLog(state = null) {
-  S.damageView = state || { query: "", tab: "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
+  S.damageView = state || { query: "", tab: settings.ui.recapTab || "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
   S.inspect = null;
   S.detail = null;
   S.missionView = null;

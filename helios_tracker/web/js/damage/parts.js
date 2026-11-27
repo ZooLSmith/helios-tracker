@@ -57,7 +57,7 @@ export const actorHtml = (store, id) => {
   const layer = def.k === "me" || def.k === "player" ? null : actorLayer(def);
   const loc = actorOnMap(store, id) ? ` loc" data-dmloc="${id}` : "";
   // (its marker's colour, for its name to take a tint of in the Log - the user: names inline are hard to tell apart)
-  const tint = layer ? ` style="--dmc:${esc(layer.color)}"` : "";
+  const tint = layer?.color ? ` style="--dmc:${esc(layer.color)}"` : "";
   return `<span class="dma ${esc(def.k || "")}${loc}"${tint}>${layer ? `<span class="sw">${layerIcon(layer)}</span>` : ""}${nameHtml(def)}</span>`;
 };
 

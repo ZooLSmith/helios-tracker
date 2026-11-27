@@ -98,6 +98,7 @@
 .stabs button[class*="tree"].on { color: color-mix(in srgb, var(--t-hi) 55%, var(--on-fill)); border-bottom-color: var(--t-hi); }
 .stabs button .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .stabs button .spts { flex: none; color: var(--dim); font-size: 11px; }
+.stabs button.empty:not(.on):not(:hover) { opacity: .5; } /* a tree with no points (the one picked stays plain) */
 /* the skill tree grid: a row per tier, the columns as in the game's menu */
 .sgrid { display: grid; gap: 4px; margin-top: 4px; }
 .sgrid > .scell { grid-column: span 2; } /* (each cell two half-columns: a short row centred - skills.js skillGrid) */
@@ -516,7 +517,6 @@
 .dma.none .nm { opacity: .55; }
 #dmList .dma[style] .nm { color: color-mix(in srgb, var(--dmc) 40%, currentColor); } /* (its marker's tint - parts.js actorHtml) */
 /* a player's numbers in the Recap (recap.js tilesHtml): the same columns in every group, an empty one a dim dash */
-.dmtiles { margin: 2px 0 4px; }
 .dmtrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 3px; margin: 2px 0 5px; }
 .dmtile { display: flex; flex-direction: column; min-width: 0; padding: 3px 6px; border-radius: 4px; background: var(--hover); }
 .dmtile b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -525,6 +525,9 @@
 .dmtile.heal b { color: var(--live); }
 .dmtile.bad b { color: var(--bad); }
 .dmsubhead { color: var(--heading); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+.dmsec { padding: 5px 8px 4px; } /* a player's tab: a card per section (offense, survival, healing) - its heading, tiles, lists */
+.dmsec > .dmtrow { margin-bottom: 3px; grid-template-columns: repeat(3, minmax(0, 1fr)); } /* (3 a row - the user) */
+.dmsec > .dmsubhead + .dmrows { border-top: 0; } /* (a card of a list only: no rule under its heading) */
 .dmmore { display: block; margin: 2px 0 0; font-size: 11px; }
 /* (a dead one's name not crossed out in the Recap - the user: it's "what happened", most are dead; its DEAD tag says it) */
 .dmrecaptabs { margin: 0 0 6px; }
