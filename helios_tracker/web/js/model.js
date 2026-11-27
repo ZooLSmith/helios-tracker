@@ -101,12 +101,12 @@ export const LAYERS = [
   // what gives oxygen (the Pre-Sequel's): air domes (their breathable area - on: filled; off, their generator's button
   // not pushed: dashed), their generators, oxygen fissures
   { id: "oxygen", group: "places", on: true, needs: "oxygen", settings: COMMON },
-  // the Cult of the Vault symbols (IO_VaultRoy: clicked to discover, a challenge - tools/probes/probe_directors.txt):
+  // the Cult of the Vault symbols (IO_VaultRoy: clicked to discover, a challenge - probe_directors.txt):
   // the ones the player running the mod discovered (the collector's "found" - their own save's, a client's too once the
   // object's challenge is known) marked, hidden or not told apart
   { id: "vaultsymbol", group: "places", on: true, settings: ["names", "nameSize", "found", ...COMMON.slice(2)] },
   { id: "other", group: "places", on: false, settings: COMMON },
-  // Map: the level's areas (the game's discovery areas, tools/probes/probe_discovery.txt): their names, the ones not
+  // Map: the level's areas (the game's discovery areas, probe_discovery.txt): their names, the ones not
   // discovered yet dimmed; the fog of war: the game's fog pieces over the areas not discovered (its count)
   { id: "area", group: "map", on: true, needs: "discovery", settings: ["size", "opacity"] },
   { id: "fog", group: "map", on: false, needs: "discovery", settings: ["opacity"] },

@@ -27,7 +27,7 @@ class Borderlands1(Borderlands2):
     exe_depth = 1  # Binaries/Borderlands.exe
     gibbed_prefix = ""
     # its machines: WillowVendingMachine, right under WillowInteractiveObject - BL2's stock as is (ShopInventory: 30
-    # slots, FeaturedItem, ShopType, the game's SecondsUntilShopsReset; no ShopTimerRate) - tools/probes/probe_bl1_vending.txt
+    # slots, FeaturedItem, ShopType, the game's SecondsUntilShopsReset; no ShopTimerRate) - probe_bl1_vending.txt
     vending_class = "WillowVendingMachine"
     # its WillowGameViewportClient has no Tick of its own (WillowGame.u, offline: PostRender only) - the engine's
     # (Engine.u's GameViewportClient:Tick): the updater's reload never ran there

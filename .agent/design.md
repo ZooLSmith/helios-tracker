@@ -176,7 +176,7 @@ by the frames like the rest (the Refresh rate setting), redrawn only when someth
 
 **Still open before building:**
 - Other levels: Opportunity (vertical, north offset 325), a rotated map, a DLC level (DLC maps keep their tactical map
-  movie elsewhere) - `_work/dev/tools/probes/probe_navwalk.py` + `probe_streaming.py` there, scored like the first two.
+  movie elsewhere) - `probe_navwalk.py` + `probe_streaming.py` there, scored like the first two.
 - Gaps: brush geometry (`Model` / BSP, BlockingVolumes), `EngineMeshes.Cube` (the engine's own package), the last 5
   rooftop misses; movers are taken at their position in the file (the dome: blocking by its flags - whether it really
   is in game isn't known; reachability drops it anyway).
@@ -191,7 +191,7 @@ above all - before they exist, so they can be found from the map.
 **Why they don't show today**: they don't exist yet. Most containers (chests, coolers, cash boxes, ammo boxes, most
 Bullymong piles) aren't placed in the level: the population system's `PopulationOpportunityPoint`s spawn them when the
 player comes within `SpawnAndCullRadius` (8000 uu, 80 m) - notes.md "Containers spawned by distance"
-(_work/dev/tools/probes/probe_chest_spawn.txt, Cove_P: 137 points; a pile appears at its point's exact position when it
+(probe_chest_spawn.txt, Cove_P: 137 points; a pile appears at its point's exact position when it
 spawns, the page shows it then). Dropped items and enemies show at any distance (the user): they exist once spawned, wherever.
 
 **What we'd want**
@@ -209,7 +209,7 @@ spawns, the page shows it then). Dropped items and enemies show at any distance 
 
 **What has to be true first** (probes - read-only, no blind calls)
 
-0. **The points are in the map's files** - answered (_work/dev/tools/probes/check_population_points.py, offline, 2026-10-07):
+0. **The points are in the map's files** - answered (check_population_points.py, offline, 2026-10-07):
    every `PopulationOpportunityPoint` is a placed actor of the map's packages (the persistent level's and its streaming
    levels' - the same set as files/challenges.py's), its `Location`, `PopulationDef` (the definition's path),
    `SpawnAndCullRadius` when not the default, `Rotation`, `GameStageRegion` readable as the Vault symbols' are. Cove_P's
@@ -220,7 +220,7 @@ spawns, the page shows it then). Dropped items and enemies show at any distance 
    name as a guess). Also there: `WillowPopulationOpportunityPoint` (a subclass - Ice_P: 88 of its 263 points, Cove_P
    none) with a `MissionObjectiveBit`: a point tied to a mission's objective - whether it spawns without it, not known
    (a probe: one in Three Horns - Divide, its mission not taken).
-1. **What a point spawns** - answered (_work/dev/tools/probes/probe_population_def.py, BL2 Cove_P, 2026-10-04: 137 points, 12
+1. **What a point spawns** - answered (probe_population_def.py, BL2 Cove_P, 2026-10-04: 137 points, 12
    definitions): `PopulationOpportunityPoint.PopulationDef` (a PopulationDefinition) -> `ActorArchetypeList[]`, each a
    `PopulationActor {SpawnFactory, Probability, MaxActiveAtOneTime}`; a container's factory is a
    `PopulationFactoryInteractiveObject` whose `ObjectBalanceDefinition` (an InteractiveObjectBalanceDefinition:
@@ -277,7 +277,7 @@ client, a lean hook's cost.
 - **Damage over time (a tick)**: `DamageSource` WillowDmgSource_StatusEffect (fire seen; corrosive / shock to
   check). The wish (the user): a tick shown with the hit that applied it - the effect as one row, its sum, its
   tick count, how long it lived. A tick names the gun's definition only (its DamageCauser: shared by every
-  bullet), two burns at once indistinguishable: what links them is probed (_work/dev/tools/probes/probe_status_effect.py).
+  bullet), two burns at once indistinguishable: what links them is probed (probe_status_effect.py).
   **No guessing** (the user): grouping ticks by victim / player / element / time is not the game saying so -
   how a tick is shown without the game's link is to be discussed.
   The direction (the user, 2026-11-14 - notes.md: an effect is linked to its hit, a tick to no effect): a tick is

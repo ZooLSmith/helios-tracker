@@ -12,7 +12,7 @@ from .paths import DATA
 # Diagnostics (errors with tracebacks, slow tasks) also go here: the game console can't be copied.
 # Kept across sessions (a crash doesn't lose it) until it grows past LOG_MAX_BYTES.
 # One per game (start_log: helios_tracker_bl2.log...): a dev install is one folder for every game (the junction).
-# HELIOS_TRACKER_LOG overrides the path (_work/dev/tools/offline_check.py: a temp file, not the real log)
+# HELIOS_TRACKER_LOG overrides the path (offline_check: a temp file, not the real log)
 LOG_FILE = Path(os.environ.get("HELIOS_TRACKER_LOG") or DATA / "helios_tracker.log")
 LOG_MAX_BYTES = 1_000_000
 
@@ -143,7 +143,7 @@ on_level_change(clear_fields)
 def _prop(cls: Any, props: dict[str, Any], name: str) -> Any:
     """The class's property `name`, looked up once - a missing one too: remembered as its error, raised again each
     time (BL2 has none of the Pre-Sequel's OxygenPool: its lookup through the class chain, ~100 us, ran for every
-    player on every update - 12 % of the state update, tools/probes/probe_profile.txt)."""
+    player on every update - 12 % of the state update, probe_profile.txt)."""
     prop = props.get(name)
     if prop is None:
         try:
@@ -171,7 +171,7 @@ def _owner(obj: Any) -> Any:
 def reader(obj: Any) -> Any:
     """field() bound to one object: `get = reader(pawn); get("Location")`. Its class and the class's properties
     looked up once for all the reads - field()'s own overhead (obj.Class, its address, the cache key) was a third of
-    the state update with 50 pawns ~10 reads each (tools/probes/probe_profile.txt). Plain Python objects: getattr."""
+    the state update with 50 pawns ~10 reads each (probe_profile.txt). Plain Python objects: getattr."""
     get = getattr(type(obj), "_get_field", None)
     if get is None:
         return lambda name: getattr(obj, name)
@@ -209,7 +209,7 @@ class PerObject:
 def field(obj: Any, name: str) -> Any:
     """obj.<name>, ~10x cheaper for the per-update reads: a property read by name costs 15-24 us (the
     name looked up through the class chain), the property looked up once then `_get_field` 1-2 us
-    (tools/probes/probe_perf.txt). Objects and structs (a WrappedStruct: its _type's fields - the stubs: "look up
+    (probe_perf.txt). Objects and structs (a WrappedStruct: its _type's fields - the stubs: "look up
     the UField beforehand via struct._type._find(), then pass it to _get_field"). Raises like obj.<name> if there's no
     such property. Plain Python objects (the offline check's fakes): getattr."""
     get = getattr(type(obj), "_get_field", None)

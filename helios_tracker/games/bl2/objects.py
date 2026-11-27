@@ -28,7 +28,7 @@ class Objects(Part):
         station's LevelTravelMapDisplayName ("Exit to %s") with its TravelDefinition's destination's DisplayName, in the
         game's language. Also a mission waypoint on a map exit (the objective in another map: a
         LevelTransitionWaypointComponent on a LevelTravelStation - no objective of its own, no WaypointInfo:
-        tools/probes/probe_waypoint_exit.txt)."""
+        probe_waypoint_exit.txt)."""
         from ...util import try_  # noqa: PLC0415
 
         text = try_(lambda: str(station.LevelTravelMapDisplayName), "") or ""
@@ -44,8 +44,8 @@ class Objects(Part):
     def discovered(self, io: Any, ctrl: Any, placed: tuple[str, int] | None = None) -> bool | None:
         """A level challenge object (a Vault symbol - its definition's Behavior_DiscoverLevelChallengeObject) discovered by
         this player. Its challenge known (the host's objects): their controller's GetHasUnlockedLevelChallengeObject(it)
-        (tools/probes/probe_vault_discovered.txt, Sanctuary: the one found True, the four others False). A co-op client's
-        have no challenge, every number 1 (not replicated - tools/probes/probe_vault_client.txt, NM_Client): `placed`, the
+        (probe_vault_discovered.txt, Sanctuary: the one found True, the four others False). A co-op client's
+        have no challenge, every number 1 (not replicated - probe_vault_client.txt, NM_Client): `placed`, the
         map package's object at its position (its challenge's path, its number - placed_challenges), and the controller's
         LevelChallengeUnlocks (the host keeps a client's up to date: ClientSetLevelChallengeUnlockMask) - an entry per
         challenge, its LevelChallengeObjectGroupIdx << MASK_BITS | the found ones' bits (bit number - 1: Sanctuary's
@@ -85,10 +85,10 @@ class Objects(Part):
 
     def is_looted(self, io: Any, client: bool) -> bool:
         """A container looted: opened, and no longer usable (bCanBeUsed[0] 1 -> 0). Opened: its SimpleAnimState is a
-        bitmask over its animations (SimpleAnimInfo[].AnimName - tools/probes/probe_prelooted.txt: Open, Open_Vacuum,
+        bitmask over its animations (SimpleAnimInfo[].AnimName - probe_prelooted.txt: Open, Open_Vacuum,
         Opened(_Idle), Closed(_Idle)), the "Opened..." one's bit set: closed 8 (Closed), just opened 14, looted and the
         level reloaded 12, spawned looted 4 (Opened alone), BL2's 7 - the state 7 alone (the first rule) missed all but
-        the last. Without an "Opened" animation: the state 7. A co-op client (tools/probes/probe_client_containers.txt):
+        the last. Without an "Opened" animation: the state 7. A co-op client (probe_client_containers.txt):
         the state (replicated) but bCanBeUsed stays 1 - it isn't sent: the state alone there."""
         from ...util import try_  # noqa: PLC0415
 
@@ -115,12 +115,12 @@ class Objects(Part):
 
     def directives(self, io: Any) -> list[Any]:
         """An interactive object's missions it gives / takes back ({MissionDefinition, bBeginsMission, bEndsMission}):
-        its Directives' (a MissionDirectivesDefinition - the bounty board, tools/probes/probe_bounty.txt)."""
+        its Directives' (a MissionDirectivesDefinition - the bounty board, probe_bounty.txt)."""
         directives = io.Directives  # (None: most objects - no mission to give or take back)
         return list(directives.MissionDirectives) if directives is not None else []
 
     def pickup_at_rest(self, get: Any) -> bool:
         """Whether a pickup has stopped moving (`get`: its util.reader): WillowPickup.bPickupAtRest - False while it
-        tumbles or slides, True ~0.25-1 s after it fully stopped (tools/probes/probe_pickup_rest.txt: two drops, one
+        tumbles or slides, True ~0.25-1 s after it fully stopped (probe_pickup_rest.txt: two drops, one
         sliding down a slope; .agent/notes.md "Pickups at rest")."""
         return bool(get("bPickupAtRest"))

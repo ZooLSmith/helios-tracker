@@ -42,7 +42,7 @@ class Missions(Part):
         """A mission entry's count per objective (its definition's order): ObjectivesProgress. An objective that remembers
         its items (bRememberItemsWithinObjective) keeps a bitmask there, a bit per item taken - its count is the bits set
         (Hunter's Grotto's "Collect drifter eggs", 23: 611975230 = 12 eggs, bits up to the 30th - which items, not
-        slots; the page took it for done and hid the eggs - tools/probes/probe_objective_bits.txt)."""
+        slots; the page took it for done and hid the eggs - probe_objective_bits.txt)."""
         defs = list(entry.MissionDef.ObjectiveDefs) if entry.MissionDef is not None else []
         return tuple(
             (int(v) & 0xFFFFFFFF).bit_count() if i < len(defs) and defs[i] is not None and defs[i].bRememberItemsWithinObjective

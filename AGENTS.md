@@ -62,8 +62,8 @@ bl2-helios-tracker/
   how to add one). One profile per game, picked once at the mod's boot (`games.pick()`), a set of parts by domain
   (world, missions, items, objects, pawns, shops, skills, assets, ui): Borderlands 2's are the base, another game
   subclasses only the parts that differ. The main code calls `games.GAME.<part>.<method>()` and doesn't know other ways
-  exist: no branch on a game, no comment naming another game's way (its why lives in its override) - `offline_check`
-  greps for it, and checks every game's parts keep BL2's public methods. A system a game lacks is a feature it doesn't
+  exist: no branch on a game, no comment naming another game's way (its why lives in its override); every game's
+  parts keep BL2's public methods. A system a game lacks is a feature it doesn't
   list (`games.OXYGEN in games.GAME.features`: the work skipped; a page layer's `needs: "oxygen"`: its row hidden);
   another way of doing a job is a method, never a feature ("if the else does something, it's a method"). A game's
   file decoding is its own too (`games/<game>/files/`, the formats shared in `formats/`; the worker runs a job naming
@@ -74,7 +74,7 @@ bl2-helios-tracker/
   Each override says what showed the difference (a probe, a log).
 - **Game enums by name**: unrealsdk's enums are int-based, `str(value)` is the number ("0"), not
   "DMGSURFACE_Generic" - a string test silently never matches. Compare through `getattr(v, "name", v)`
-  (inspector.py `_enum_name`); in offline_check fake them with `enum.IntEnum`, not strings.
+  (inspector.py `_enum_name`).
 - **Dev overlays**: anything drawn on the canvas from `PostRender` renders in front of the console (a
   console-state check doesn't help): give it an auto-timeout (~15 s) and a short, blind-typeable off
   command (`pyexec <mod>/off.py`), said before it runs.
@@ -83,10 +83,9 @@ bl2-helios-tracker/
   (a countdown, a live value, an animation step) is updated from the frames - a `refresh...(now)` called at the end
   of `draw.js`'s frame (like `refreshPlayerInfo`, `refreshShops`), throttled inside (e.g. 250 ms), writing the
   DOM only when the text changed. Never its own `setInterval` / `setTimeout` loop: that runs at its own rate whatever
-  the setting says (the shops' countdown first did - the user caught it). `offline_check` fails on any timer that
-  isn't in its short allowlist (the frame scheduler, the settings save, the reconnect retry, the cutscene clock: the
-  one exception - no game updates reach the page while a video plays, so frames would freeze it); a new one needs a
-  reason there.
+  the setting says (the shops' countdown first did - the user caught it). The only timers: the frame scheduler, the
+  settings save, the reconnect retry and the cutscene clock (no game updates reach the page while a video plays, so
+  frames would freeze it).
 - **Settings go in the group of what they change** (the Settings tab's headings): **Who** = about the tracked player
   (Follow, Rotate to their heading), **Map** = how the map is drawn (colours, opacity, markers, 3D view, coordinates),
   **Panels** = the interface. A new option next to the last one added is the trap (the 3D view first landed under Who,

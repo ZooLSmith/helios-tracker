@@ -34,7 +34,7 @@ class Bl1Objects(Objects):
 
     def is_looted(self, io: Any, client: bool) -> bool:
         # No SimpleAnimState / SimpleAnimInfo (WillowGame.u, offline), its bCanBeUsed a flag (BL2's an array): looted
-        # = no longer usable (tools/probes/probe_bl1_looted.txt: the looted containers False, a toilet not searched
+        # = no longer usable (probe_bl1_looted.txt: the looted containers False, a toilet not searched
         # yet True). (A co-op client's: not seen.)
         return not bool(io.bCanBeUsed)
 
@@ -103,6 +103,6 @@ class Bl1Objects(Objects):
         return ""
 
     def directives(self, io: Any) -> list[Any]:
-        # On the object itself: WillowInteractiveObject.MissionDirectives (tools/probes/probe_bl1_givers.txt: the bounty
+        # On the object itself: WillowInteractiveObject.MissionDirectives (probe_bl1_givers.txt: the bounty
         # board's 15, Dr. Zed's 11 - a WillowInteractiveNPC, an interactive object) - no Directives
         return list(io.MissionDirectives)

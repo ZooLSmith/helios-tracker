@@ -3,9 +3,9 @@ Fonts: Scaleform's compacted fonts read (a movie's DefineCompactedFont tags), fo
 DefineFont3 into one too) written as TrueType - the page's web fonts. Files only: no SDK, no UObjects.
 
 BL2's Scaleform menus take their fonts from a font library movie: Startup.upk's SwfMovie
-UI_FontsEn.FontsEn (tools/probes/find_fonts.txt) - WillowBody (menus, missions), Compacta Bd BT (headings, the
+UI_FontsEn.FontsEn (find_fonts.txt) - WillowBody (menus, missions), Compacta Bd BT (headings, the
 HUD), Chintzy CPU BRK - each a GFx DefineCompactedFont tag (1005): vector glyphs in Scaleform's compact
-encoding (below, decoded from the data: tools/probes/find_fonts.py). They're rebuilt here as TrueType fonts
+encoding (below, decoded from the data: find_fonts.py). They're rebuilt here as TrueType fonts
 (the glyphs are quadratic curves already) and served to the page (/font/<slug>.ttf) - extracted at run
 time from the player's install, never stored in the repo.
 

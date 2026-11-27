@@ -9,7 +9,7 @@ class _NotPickedUp:
     """A Borderlands 1 mission not in the player's log, read as a log entry not started (missions._live: Status,
     bHeardKickoff, no progress) - Bl1Missions.entries. Offered (the page's "kick", BL2's bHeardKickoff: its
     giver offered it): the game's word - it can be picked up now, the controller's GetMissionEligibility ME_Eligible
-    (tools/probes/probe_bl1_tracker.txt: 16 of the 205 not picked up - T.K. Has More Work, each DLC's first...); read
+    (probe_bl1_tracker.txt: 16 of the 205 not picked up - T.K. Has More Work, each DLC's first...); read
     when asked (the log's full pass: not started ones)."""
 
     Status = "MS_NotStarted"
@@ -45,9 +45,9 @@ class Bl1Missions(Missions):
         # WillowPlayerController.MissionPlaythroughData[] = MissionPlaythroughInfo {PlayThroughNumber, ActiveMission,
         # MissionList: [{MissionDef, Status, Objectives: [{StatId, CurrentAmount}]}]} - the one of the playthrough
         # played (WillowGameReplicationInfo.HostCurrentPlaythrough: the array's entries all said PlayThroughNumber 0 -
-        # tools/probes/probe_bl1_missions.txt). Only the missions the player has picked up: then every other mission
+        # probe_bl1_missions.txt). Only the missions the player has picked up: then every other mission
         # the game has loaded, not started (BL2's log lists the whole playthrough so) - every MissionDefinition is
-        # loaded, the base game's and the DLCs' (tools/probes/probe_bl1_tracker.txt: 218), each as a _NotPickedUp.
+        # loaded, the base game's and the DLCs' (probe_bl1_tracker.txt: 218), each as a _NotPickedUp.
         from mods_base import ENGINE, get_pc  # noqa: PLC0415
 
         pc = get_pc()
@@ -67,13 +67,13 @@ class Bl1Missions(Missions):
 
     def readable(self, tracker: Any) -> bool:
         # Its log is the controller's (entries), not the tracker's: a co-op client has no MissionTracker at all, its
-        # controller's MissionPlaythroughData its own log (tools/probes/probe_bl1_client_missions.txt: 28 missions) - the
+        # controller's MissionPlaythroughData its own log (probe_bl1_client_missions.txt: 28 missions) - the
         # missions were all missing there
         return True
 
     def active(self, tracker: Any) -> Any:
         # The tracker's ActiveMission; no tracker (a co-op client): the controller's playthrough entry's
-        # (MissionPlaythroughInfo.ActiveMission - tools/probes/probe_bl1_client_missions.txt)
+        # (MissionPlaythroughInfo.ActiveMission - probe_bl1_client_missions.txt)
         if tracker is not None:
             return tracker.ActiveMission
         from mods_base import ENGINE, get_pc  # noqa: PLC0415
@@ -155,12 +155,12 @@ class Bl1Missions(Missions):
         """Its objective markers: the level's WillowWaypoint actors of each picked-up mission's
         waypoint definition (WillowWaypoint.WaypointDefinition) - its TargetWaypointDefinition while it's Active (an
         "objective": its first objective not done), its TurnInWaypointDefinition once it's ReadyToTurnIn (where to hand it
-        in: a "directive", "end") - tools/probes/probe_bl1_missions.txt: Buy Grenades, active -> WP_WeaponVendor, its one
+        in: a "directive", "end") - probe_bl1_missions.txt: Buy Grenades, active -> WP_WeaponVendor, its one
         waypoint at the weapon vendor; Nine-Toes: T.K.'s Food ready -> WP_Al, at T.K.'s. A definition's waypoints are a
         numbered path: the next one only (below). The waypoints are all bHidden
         (markers, not things): not a reason to leave one out. A definition in another area (its PersistentLevelName - Nine-
         Toes: Take Him Down's WP_NineToes, 'Arid_SkagGully_P'): the exit leading there, as the game marks it - the area's
-        PersistentTransitionLandmark whose ToMapName it is (tools/probes/probe_bl1_exits.txt: by the map changer); further
+        PersistentTransitionLandmark whose ToMapName it is (probe_bl1_exits.txt: by the map changer); further
         than one exit away: none. Property reads only."""
         import time  # noqa: PLC0415
 
@@ -218,7 +218,7 @@ class Bl1Missions(Missions):
                     except Exception as ex:  # noqa: BLE001
                         log_error("exit marker", ex)
         # a definition's waypoints: a path, numbered (WillowWaypoint.WaypointNumber; 0: a single one) - the game shows the
-        # next one, its lowest number not bCompleted (tools/probes/probe_bl1_waypoints.txt: Bone Head's Theft's
+        # next one, its lowest number not bCompleted (probe_bl1_waypoints.txt: Bone Head's Theft's
         # WP_Checkpoint #1 done, #2 the one shown - the page had both, "Digistruct Module:" twice - the user); the same
         # number twice: alternatives, both (T.K.'s Food's two #3)
         t_exits = time.perf_counter()

@@ -1,6 +1,6 @@
 """
 How to get to a map fast travel doesn't reach - for the mission log's places: Fink's Slaughterhouse is a map of its own
-(BanditSlaughter_P, no station - tools/probes/probe_station_maps.txt), its one way in from The Fridge: "Given at Fink's
+(BanditSlaughter_P, no station - probe_station_maps.txt), its one way in from The Fridge: "Given at Fink's
 Slaughterhouse · via The Fridge".
 
 The game's data, nothing guessed (games.GAME.world.travel_network: static, read once): the ways between maps (the exits,

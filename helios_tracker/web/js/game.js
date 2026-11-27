@@ -7,7 +7,7 @@
 
 // RarityLevel colour entry -> tier name. The game sends its table with the level (model.js setRarityTable): its colour
 // per level and its colour entry - levels sharing an entry are one tier (5 and 7-10: legendary,
-// tools/probes/probe_rarity3.txt). The names are ours (the game has none for rarities: the user confirmed them in
+// probe_rarity3.txt). The names are ours (the game has none for rarities: the user confirmed them in
 // game), by colour entry; an entry without one shows its number ("Rarity 503") in its colour.
 const TIER_BY_ENTRY = { 0: "misc", 1: "common", 2: "uncommon", 3: "rare", 4: "epic", 5: "legendary", 6: "etech",
   7: "legendary", 12: "pearl", 13: "seraph", 17: "effervescent" };

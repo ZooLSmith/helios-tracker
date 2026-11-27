@@ -61,7 +61,7 @@ class Bl1Items(Items):
     def element_frame(self, inv: Any, kind: str) -> str:
         # No ElementalFrame: an item's card element is its frame number in the card's element clip (bl1map
         # ELEMENT_CLIP: 1-5 explosive, 6-10 shock, 11-15 fire, 16-20 corrosive - each tech level -, 21 none), its
-        # instance data's FlashTechFrame - GetTechIconFrame() (WillowItem: script; tools/probes/probe_bl1_elements.txt:
+        # instance data's FlashTechFrame - GetTechIconFrame() (WillowItem: script; probe_bl1_elements.txt:
         # an "Explosive MIRV" 1.0, the others 0 - none). A weapon's: its damage type and tech level
         # (StaticGetWeaponDamageType, StaticCalculateWeaponTechLevelForUI - static, its DefinitionData their input;
         # each returns (its value, that input)): the clip's frame "<element><level>" - The Clipper: Incendiary_Impact,
@@ -78,7 +78,7 @@ class Bl1Items(Items):
 
     def card_level(self, inv: Any, level: int) -> int:
         # Its card shows the level the item needs, not its ExpLevel (the user: weapons of ExpLevel 6, their cards 4 -
-        # tools/probes/probe_bl1_levels.txt): WillowInventory.GetControllerPlayerExpLevelRequiredToUse(controller) - script
+        # probe_bl1_levels.txt): WillowInventory.GetControllerPlayerExpLevelRequiredToUse(controller) - script
         # (Engine.u, offline): ExpLevel + FFloor(its definition's PlayerUseLevelBonus) if bUsesPlayerLevelRequirement
         from mods_base import get_pc  # noqa: PLC0415
 
@@ -100,7 +100,7 @@ class Bl1Items(Items):
         return out
 
     def card_line_value(self, entry: Any, pres: Any, item: Any) -> tuple[float, int] | None:
-        # Its card shows the line's modifier, never its attribute's current value (tools/probes/probe_bl1_cards.txt: an
+        # Its card shows the line's modifier, never its attribute's current value (probe_bl1_cards.txt: an
         # SG330's zoom -40, fire rate -0.4318, projectiles 1 -> "4.0x", "+43%", "+1"; the page showed the gun's 20, 0.45,
         # 8): remapped (bValueRemappingEnabled - the zoom's -100..0 onto -10..0), its sign flipped if bDisplayAsInverse
         # (not BL2's reciprocal), x 100 if a percentage, rounded by its RoundingMode - Float: one decimal, a percentage

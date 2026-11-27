@@ -21,7 +21,7 @@ says when it was seen.
 - The SDK's own log: `<bl1>/Binaries/Plugins/unrealsdk.log` (pyunrealsdk v1.10.0 seen); the mod's log is its own
   (`helios_tracker/helios_tracker_bl1.log`, `helios_crash_bl1.log` - one per game since 2026-10-03; before, the shared
   `helios_tracker.log`: a BL1 session's paths say `...\Borderlands\sdk_mods\...`).
-- Probe: `_work/dev/tools/probes/probe_bl1.py` (read-only: env, the hooked functions, the classes the mod uses, the level's map
+- Probe: `probe_bl1.py` (read-only: env, the hooked functions, the classes the mod uses, the level's map
   info, the player, the main classes' fields, samples) -> `probe_bl1.txt`. Not run yet.
 
 ## Differences found (2026-10-03, first runs) - each one in its profile (`games/bl1/`)
@@ -74,7 +74,7 @@ says when it was seen.
 - **World -> map**: the map tab's code, `WillowGFxHelperMap` (WillowGame.u): `Anchor` (the level's anchor),
   `CoordScale`, `Transform`, `AnchorSize`, `ViewSize`, `MapObjects[]` ({TransformedLocation, Angle, Landmark,
   Player...}), set up by `InitMapFrameVars` / `InitMapFrame`.
-- **Arid, measured** (`_work/dev/tools/probes/probe_bl1_map.txt`, the map open once, 2026-10-03): 27 map objects with their world
+- **Arid, measured** (`probe_bl1_map.txt`, the map open once, 2026-10-03): 27 map objects with their world
   spot and `TransformedLocation` (0-1 across the map). A least-squares fit is exact (max error 0.0006):
   `u = 8.377e-6 Y + 0.5834`, `v = -1.857e-5 X + 0.0256` (cross terms ~2e-8: the anchor's yaw 32). So the map is the
   world turned 90 degrees (map x = world +Y, map y = world -X), **~153 uu per movie px** on both axes (u x ClipSize.X,
@@ -87,7 +87,7 @@ says when it was seen.
   top-left corner at k = max(clip / texture size) movie px per texel (that also gives the game's CoordScale: 1, 1.1066
   for its 1.107; and the 0.553). Against the 27 objects: within 0.0005 of the map; through the page's one `upp` and
   no yaw, 1.2 movie px. offline_check checks it on five of them.
-- **Which area**: the world is `Loader` in every area (`_work/dev/tools/probes/probe_bl1.txt`): the area is streamed in, the
+- **Which area**: the world is `Loader` in every area (`probe_bl1.txt`): the area is streamed in, the
   first of the world info's `StreamingLevels` a `LevelStreamingPersistent` (`PackageName` 'arid_p'), then its
   sublevels (`LevelStreamingKismet`: arid_env, Arid_Firestone...). Its one LevelLandmarkAnchor is in it
   (`arid_p.TheWorld:PersistentLevel.LevelLandmarkAnchor_0`). `WorldInfo.GetMapName` / `GetPersistentMapName` exist
@@ -134,7 +134,7 @@ says when it was seen.
 - **Missions**: built differently from BL2's (the user) - to look at after the map.
 - Rarity: BL1 colours gear by level, not BL2's tiers (the page shows the common tiers only for now: game.js `bl1`).
 
-## Pawns, items, pause, missions (2026-10-03: _work/dev/tools/probes/probe_bl1_names.txt, probe_bl1_pause.txt)
+## Pawns, items, pause, missions (2026-10-03: probe_bl1_names.txt, probe_bl1_pause.txt)
 
 - **Enemy names**: `BalanceDefinitionState {BalanceDefinition, GradeIndex}`; the AIPawnBalanceDefinition's `Grades[]` =
   `AIPawnGameStageGradeWeightData {GradeModifiers: AIPawnGradeModifierData {ExpLevel, DisplayName...}}` - no BL2
@@ -211,7 +211,7 @@ says when it was seen.
   `InteractiveObjectBehaviorSet` - OnKilled, OnTakeDamage... arrays of behaviours, CustomEvents / TimerEvents /
   CounterEvents of reactions with `Behaviors[]`); the barrel's `Behavior_Explode` (its `Definition.DamageTypeDef` as
   BL2's) is there - `objects.behaviors`.
-- **New-U / fast travel stations** (_work/dev/tools/probes/probe_object_text.txt, 2026-10-04): `EmergencyTeleportOutpost` objects -
+- **New-U / fast travel stations** (probe_object_text.txt, 2026-10-04): `EmergencyTeleportOutpost` objects -
   definitions `gd_emergencyteleportoutpost.OutpostDefinition`, `CheckpointOutpostDefinition` (two kinds, likely: fast
   travel, New-U checkpoint). No name of theirs in the game's data: the object's `OutpostName` empty, the definition's
   `DisplayName` empty, no function of their own for one (only every interactive object's - `GetTargetName`, called:
@@ -358,7 +358,7 @@ says when it was seen.
 - **Objects switched off without being hidden** (collector._out_of_sight): an object's behaviours can hide its mesh
   (Behavior_ChangeVisibility: its components' `HiddenGame`) and leave the actor's `bHidden` False - BL1's T.K.'s Food
   (Z0_MissionData.MissionObjects.MO_TKsFood, its MissionItemDefinition ID_TKsFood: used, the food picked up; then
-  unusable, its StaticMeshComponent hidden - _work/dev/tools/probes/probe_bl1_mission_objects.txt). Out of sight: hidden, or
+  unusable, its StaticMeshComponent hidden - probe_bl1_mission_objects.txt). Out of sight: hidden, or
   every mesh component hidden in game (an object without a mesh: as its actor) - at the object scan (every 120 s).
   Related: BL2's mission items placed ahead (notes.md, the pizzas: missions.js missionItemWanted - drawn only
   while their objective / mission matters). Open: BL1's mission pickups (bMissionItem, no MissionItemDefinition's
@@ -374,7 +374,7 @@ says when it was seen.
   CookedPC, the export by the rest (a package names its exports without itself: `Textures.Credits`) - served at
   `/texture/<path>.png` like BL2's (`Bl1Assets.serve`). A weapon's pickup has no `ItemDefinition` (its
   `DefinitionData` is a weapon's): no flag icon, as in BL2.
-- **Another player, on a co-op client** (_work/dev/tools/probes/probe_bl1_other_gear.txt, 2026-10-07): their pawn has no
+- **Another player, on a co-op client** (probe_bl1_other_gear.txt, 2026-10-07): their pawn has no
   Controller (not replicated) - the class from their player info's `CharacterName` (`CN_Mordecai`: `Bl1Pawns.class_name`),
   no skills (`Bl1Skills.read`: "coopClient"; reading `ctrl.PlayerClass` raised, the player dropped from the list and
   "Who" while the map showed both pawns). No InvManager; `Weapon` None, no `HolsteredWeaponSlots` - the gun in their
@@ -382,12 +382,12 @@ says when it was seen.
   theirs on the client: `EquippedItems` all None, `EquippedItemDefs` the definitions only (a shield, a grenade mod),
   their other weapons never sent - a weapon arrives when drawn (the pawn idles empty-handed until then, the user saw),
   no caching. So their Gear tab: the held weapon alone (BL2's client gets their holstered weapons and items too).
-- **Missions on a co-op client** (_work/dev/tools/probes/probe_bl1_client_missions.txt, 2026-10-07): no MissionTracker at all (the
+- **Missions on a co-op client** (probe_bl1_client_missions.txt, 2026-10-07): no MissionTracker at all (the
   collector waited for one: no log, no markers, nothing logged); the controller's `MissionPlaythroughData` is the
   client's own log (3 entries, the playthrough's 28 missions, its `ActiveMission`) - `Bl1Missions.readable` (no tracker
   needed), `Bl1Missions.active` (the tracker's, else the controller's playthrough entry's). The GRI's `MissionBitfield`
   is there too, not read.
-- **Another player's skills, on the host** (_work/dev/tools/probes/probe_bl1_remote_skills.py, the same save on both sides,
+- **Another player's skills, on the host** (probe_bl1_remote_skills.py, the same save on both sides,
   2026-10-07): their controller's PlayerSkills[] has the same 66 definitions in the same order as ours (the client's own
   array too, its grades right), but the grades are misplaced - most two slots down from ~29 (Pistol 2 on DoubleTime, Gun
   Crazy's 5 on Loaded: the page lit Sniper 5), DoubleTime_Master (16) not, a stray Ransack 2 - so the branches' points

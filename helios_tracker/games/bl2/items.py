@@ -19,7 +19,7 @@ PRESENTATION_KINDS = {"Credits": "cash", "Health": "health", "GrenadeAmmo": "amm
 # ("Oxygen": the Pre-Sequel's Oxygen Canister - GD_BuffDrinks.A_Item.BuffDrink_OxygenInstant, presentation
 # GD_InventoryPresentations.Definitions.Oxygen, icon fx_shared_items.Textures.OxygenCannister_Particle - Startup.upk)
 # The "Credits" presentation is shared by every currency: the definition's FormOfCurrency tells them
-# apart (seen in game, tools/probes/probe_eridium.py: GD_Currency.A_Item.EridiumStick = CURRENCY_Eridium).
+# apart (seen in game, probe_eridium.py: GD_Currency.A_Item.EridiumStick = CURRENCY_Eridium).
 # Other currencies (not seen yet: Seraph crystals, Torgue tokens...) stay "other".
 CURRENCY_KINDS = {"CURRENCY_Credits": "cash", "CURRENCY_Eridium": "eridium"}
 
@@ -45,7 +45,7 @@ class Items(Part):
 
     def pickup_kind(self, inv: Any) -> str:
         """ "ammo" / "cash" / "eridium" / "health" / "oxygen" for a usable item (a non-gear pickup), "mission" for a
-        mission item (WillowMissionItem: ECHO logs, Princess Fluffybutt... - tools/probes/probe_pickups.txt), ""
+        mission item (WillowMissionItem: ECHO logs, Princess Fluffybutt... - probe_pickups.txt), ""
         for anything else. Weapons / gear aren't looked at; each definition is resolved once (_usable_kind)."""
         from ...util import try_  # noqa: PLC0415
 
@@ -80,7 +80,7 @@ class Items(Part):
 
     def zippy_frame(self, inv: Any) -> str:
         """An item's card type frame ("Artifact", "comm"...): IItemCardable.GetZippyFrame() (a call -
-        tools/probes/probe_zippy.txt)."""
+        probe_zippy.txt)."""
         return str(inv.GetZippyFrame())
 
     def element_level(self, inv: Any, kind: str) -> int:
@@ -90,13 +90,13 @@ class Items(Part):
 
     def element_frame(self, inv: Any, kind: str) -> str:
         """An item's card element key ("el": /cardicon/element/<key>.png), "" for none: its ElementalFrame ("shock" -
-        tools/probes/probe_weapon_card2.txt)."""
+        probe_weapon_card2.txt)."""
         element = str(inv.ElementalFrame)
         return "" if element.lower() == "none" else element
 
     def rarity_table(self, globals_def: Any) -> dict[str, list[Any]]:
         """{"level": [colour entry index, "#rrggbb"]} for the rarity levels the game colours (util.rarity_table) - BL2's
-        (tools/probes/probe_rarity3.txt): GlobalsDefinition.GetRarityColorForLevel (the colour it draws) and
+        (probe_rarity3.txt): GlobalsDefinition.GetRarityColorForLevel (the colour it draws) and
         GetRarityLevelColorsIndexforLevel (its colour entry: levels sharing one are one tier - 5 and 7-10 all legendary)
         for its levels 0-15, 500-520; the table itself (RarityLevelColors) reads empty there."""
         out: dict[str, list[Any]] = {}

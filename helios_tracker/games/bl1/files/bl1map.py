@@ -459,7 +459,7 @@ def placement(anchor: Anchor, clip: tuple[float, float]) -> tuple[list[float], f
     The anchor's texture is a quad centered on it, TextureSize x its scale in world units, its u along world +Y and its
     v along -X; the shape was traced on it from its top-left corner at k movie px per texel, k fitting the texture in
     the clip (the game's CoordScale = k / (clip / texture) per axis). Checked against the game's own placement of 27
-    map objects in Arid (tools/probes/probe_bl1_map.txt): within 0.0005 of the map. Its yaw isn't in it (the page's map
+    map objects in Arid (probe_bl1_map.txt): within 0.0005 of the map. Its yaw isn't in it (the page's map
     doesn't turn): Arid's is 32 (0.18 degrees)."""
     k = max(clip[0] / anchor.texture_x, clip[1] / anchor.texture_y)
     width = anchor.texture_y * anchor.scale_y  # world units along +Y = the texture's u

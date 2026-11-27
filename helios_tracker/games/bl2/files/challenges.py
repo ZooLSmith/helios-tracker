@@ -1,8 +1,8 @@
 """
 The level challenge objects placed in a map's packages (files only: no SDK, no UObjects - the worker's): each one's
 position, number in its challenge group and challenge. A co-op client's objects have neither (NumberInChallengeGroup 1
-on all, AssociatedChallenge None - tools/probes/probe_vault_client.txt, probe_vault_save.txt: NM_Client), but the
-positions of the map's own (tools/probes/check_challenge_numbers.txt: Sanctuary_P.upk's five Vault symbols, the host's
+on all, AssociatedChallenge None - probe_vault_client.txt, probe_vault_save.txt: NM_Client), but the
+positions of the map's own (check_challenge_numbers.txt: Sanctuary_P.upk's five Vault symbols, the host's
 numbers - probe_vault_discovered.txt).
 """
 

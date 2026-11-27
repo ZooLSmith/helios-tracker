@@ -9,7 +9,7 @@ class Bl1World(World):
     """Borderlands 1's world."""
 
     def map_name(self, wi: Any) -> str:
-        # The world is "Loader" in every area (tools/probes/probe_bl1.txt): the area is streamed in, the first of its
+        # The world is "Loader" in every area (probe_bl1.txt): the area is streamed in, the first of its
         # StreamingLevels - a LevelStreamingPersistent ('arid_p'), the others its sublevels (LevelStreamingKismet). No
         # GetStreamingPersistentMapName (AttributeError). None streamed in (the main menu): the world's own package,
         # its path's first part ("menumap.TheWorld:PersistentLevel.WorldInfo_0").
@@ -20,7 +20,7 @@ class Bl1World(World):
 
     def paused(self, wi: Any) -> bool:
         # The escape menu sets Pauser; the status menus (inventory, map, skills...) don't - they set
-        # WorldInfo.bStatusMenuOnly, the world stopped all the same (tools/probes/probe_bl1_pause.txt) - but not the
+        # WorldInfo.bStatusMenuOnly, the world stopped all the same (probe_bl1_pause.txt) - but not the
         # shops' timer (the user): shops.py keeps Pauser
         return wi.Pauser is not None or bool(wi.bStatusMenuOnly)
 
@@ -41,7 +41,7 @@ class Bl1World(World):
 
 
 def _landmark(wi: Any, map_name: str) -> Any:
-    """The area's map: its anchor (one LevelLandmarkAnchor per area, in its persistent level - tools/probes/probe_bl1.txt:
+    """The area's map: its anchor (one LevelLandmarkAnchor per area, in its persistent level - probe_bl1.txt:
     arid_p's: the placement, its map frame) and the menu movie's vector frame rendered (bl1map.py) - a find_all, at a
     level change only."""
     import unrealsdk  # noqa: PLC0415

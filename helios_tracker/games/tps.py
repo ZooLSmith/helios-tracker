@@ -28,7 +28,7 @@ class TpsObjects(Objects):
     def dome(self, io: Any) -> list[int] | None:
         # an air dome bubble (IO_AirDome_Bubble_*): its CollisionComponent, a SphereComponent - Bounds.BoxExtent its
         # radius (1500 x the object's DrawScale), bAttached whether it's on (False until its generator's button is
-        # pushed: tools/probes/probe_dome_state.txt); None without it
+        # pushed: probe_dome_state.txt); None without it
         from ..util import try_  # noqa: PLC0415
 
         comp = try_(lambda: io.CollisionComponent)
@@ -39,7 +39,7 @@ class TpsObjects(Objects):
 
     def _destination_name(self, destination: Any) -> str:
         # its LevelTravelStationDefinition has no DisplayName (the page said "Map Exit"): StationDisplayName - "Pity's
-        # Fall" for Outlands_P's exit (tools/probes/probe_exit_text.txt, 2026-10-04)
+        # Fall" for Outlands_P's exit (probe_exit_text.txt, 2026-10-04)
         return str(destination.StationDisplayName)
 
 
@@ -49,7 +49,7 @@ class TpsWorld(World):
     def area_name(self, area: Any) -> str:
         # its WorldDiscoveryArea has no WorldAreaDisplayName (every area record failed: the page got no area names):
         # WorldAreaDisplayString, a LocalizedStringDefinition ("GD_WorldDiscoveryArea.Wreck_P.LS_WRECK_PWDA_1") - its
-        # Text the name ("AI Hub"); None on a fog-only area (tools/probes/probe_areas.txt, Pity's Fall, 2026-10-04)
+        # Text the name ("AI Hub"); None on a fog-only area (probe_areas.txt, Pity's Fall, 2026-10-04)
         text = area.WorldAreaDisplayString
         return str(text.Text or "") if text is not None else ""
 

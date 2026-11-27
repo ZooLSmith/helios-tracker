@@ -27,7 +27,7 @@ class Bl1Skills(Skills):
         return ""  # (no skill icon textures served: its tree's icons are its skill menu's - _read_skill_icons)
 
     def read(self, ctrl: Any, player: dict[str, Any], bonuses: dict[str, Any]) -> None:
-        # No PlayerSkillTree: the controller's PlayerSkills[] and SkillTreeBranches[] (tools/probes/probe_bl1_skills.txt) -
+        # No PlayerSkillTree: the controller's PlayerSkills[] and SkillTreeBranches[] (probe_bl1_skills.txt) -
         # _player_skills; its branches' names: the skill menu's (_read_branch_names). No controller (another player, on a
         # co-op client: theirs isn't replicated - its PlayerClass read failed, the player dropped from the list): none, as
         # BL2's (inspector._skills)
@@ -35,7 +35,7 @@ class Bl1Skills(Skills):
             player["skillsWhy"] = "unavailable" if player["local"] else "coopClient"
             return
         # Another player's, on the host: their controller is there but its ranks aren't theirs - the game's own copy,
-        # misplaced (tools/probes/probe_bl1_remote_skills.py, the same save on both sides: most grades two slots down from
+        # misplaced (probe_bl1_remote_skills.py, the same save on both sides: most grades two slots down from
         # ~29 - Gun Crazy's 5 on Loaded, another branch -, a stray Ransack 2, the action skill 0; the client's own array
         # laid out as the host's, its ranks right). Not decodable from one sample: not shown (the user's call)
         if not player["local"]:
@@ -46,7 +46,7 @@ class Bl1Skills(Skills):
     def _player_skills(self, ctrl: Any, player: dict[str, Any], bonuses: dict[str, list[list[Any]]] | None = None,
                        branch_names: dict[str, str] | None = None,
                        icons: dict[tuple[str, int, int], str] | None = None) -> None:
-        """A player's skill tree, as the inspector's _skills's record (tools/probes/probe_bl1_skills.txt): no PlayerSkillTree -
+        """A player's skill tree, as the inspector's _skills's record (probe_bl1_skills.txt): no PlayerSkillTree -
         the controller's SkillTreeBranches[] = {BranchIndex (SKILLBRANCH_First: the action skill alone; Left / Middle / Right),
         PointsSpentInBranch, Tiers[]: {TierIndex, PlayerSkillIndexList (-1: an empty cell)}}, each index into PlayerSkills[] =
         {Definition, Grade...} (the tree's ~25 among input "skills", proficiencies...); the points a tier asks: the class's
@@ -129,7 +129,7 @@ class Bl1Skills(Skills):
     def _skill_clip(self, ctrl: Any) -> tuple[str, str]:
         """The skill menu's clip and the player's frame of it: ("skills", "mordecai") - SkillTreeGFxDefinition
         .SkillMovieClip, and SkillTreeGFxHelper.GetCharacterName() (a switch on CurrentCharacter: the class's
-        CharacterName - on one we construct; tools/probes/probe_bl1_branches.txt). Its Flash_SetCharacter's gotoAndStop."""
+        CharacterName - on one we construct; probe_bl1_branches.txt). Its Flash_SetCharacter's gotoAndStop."""
         import unrealsdk  # noqa: PLC0415
 
         character = ctrl.PlayerClass.CharacterName
@@ -165,7 +165,7 @@ class Bl1Skills(Skills):
     def _read_branch_names(self, ctrl: Any) -> dict[str, str]:
         """The player's tree branches' names, as the skill menu shows them ("SNIPER"...: BL1_BRANCH_TEXTS' keys -> the
         game's text), {} until its movie is read. No branch definition has one: the menu's movie sets them, per
-        character (tools/probes/probe_bl1_branches.txt; WillowGame.u, its movie, DefaultGame.ini - offline):
+        character (probe_bl1_branches.txt; WillowGame.u, its movie, DefaultGame.ini - offline):
         SkillTreeGFxHelper.GetCharacterName() (a switch on its CurrentCharacter, the class's CharacterName: 1 ->
         "mordecai") is the frame its skill clip goes to (SkillTreeGFxDefinition.SkillMovieClip, "skills"); that frame's
         ActionScript sets tree1.text to "$<StringAliasMap:skills_hunter_branch1>"; the alias map

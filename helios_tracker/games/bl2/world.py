@@ -39,7 +39,7 @@ class World(Part):
 
     def travel_network(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
         """The ways between maps and the fast travel stations (travel.py), static game data: ([(from map, to map)],
-        [(station name, its map)]). Every one loaded wherever the player is, every DLC's (tools/probes/probe_fast_travel.txt:
+        [(station name, its map)]). Every one loaded wherever the player is, every DLC's (probe_fast_travel.txt:
         75 stations in Thousand Cuts; probe_level_exits_VOGChamber_P.txt: 178 exits, 75 stations). The links: each exit
         (a LevelTravelStationDefinition in its StationLevelName, to its DestinationStationDefinition's) and the level
         lists' ConnectedPersistents - both: the exits have links the lists lack (Sanctuary <-> Control Core Angel, Dragon
