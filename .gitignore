@@ -1,9 +1,6 @@
 __pycache__/
 *.pyc
 
-# Probe outputs
-tools/probes/*.txt
-
 # The mod's data folder, run from the repo (offline_check: paths.DATA beside the package)
 /.helios_tracker/
 # Mod logs (a folder install's, before the data folder moved out of the package)

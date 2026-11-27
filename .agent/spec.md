@@ -134,7 +134,7 @@ bottom-left message).
 - **In a menu** (see notes: `PlayerReplicationInfo.bGFxMenuOpen` / the pawn's `bViewingStatusMenu`,
   `mn` 1): a "..." badge on their marker, "In menu" over the bars (neutral, when not down), in the
   tooltip and the Info tab's state.
-- **Skills** (`skills.py`, see its docstring: verified with tools/probes/probe_passives.txt): every player's
+- **Skills** (`skills.py`, see its docstring: verified with _work/dev/tools/probes/probe_passives.txt): every player's
   action skill (ready / running, from the manager's `SKILL_TYPE_Action` skill instance / cooling down,
   from the pool), timed passive effects (a passive's triggered buff: `SKILL_TYPE_Passive` +
   `DURATION_Timed`) and melee skill cooldown. The skill manager is shared: read once per pass (every
@@ -175,7 +175,7 @@ bottom-left message).
   `WeaponCardPresentations` line, marked `el`: its TextColor - shock's blue), else the damage type's HUDDamageColor (the
   hit markers': fire's line has no colour - the line gets it too), else the element art's measured colour. The
   element's stat tiles' values in that colour too (exact, not pastel), like the game's card. Non-weapons' type frame: the card's
-  `IItemCardable.GetZippyFrame()` ("Artifact", "comm", "Customization_Head": tools/probes/probe_zippy.txt; once per definition).
+  `IItemCardable.GetZippyFrame()` ("Artifact", "comm", "Customization_Head": _work/dev/tools/probes/probe_zippy.txt; once per definition).
 - **Gibbed code** (`inspector.py gibbed_code`, notes "Item serials"): every item record with a serial gets `gib`, its code
   for Gibbed's save editors (`BL2(...)`, the Pre-Sequel's `BLOZ(...)`, none in Assault on Dragon Keep) - the game's own
   serial (`CreateSerialNumber()`, once per record) finished as Gibbed's copy button does (unique id 0). In the item's
@@ -319,7 +319,7 @@ bottom-left message).
 - **Storage**: one `helios.settings` localStorage object (`js/settings.js`): `layers.<id>` (each
   layer's settings), `view`, `ui` (incl. `drawer`: what the drawer shows); validated against the defaults on load (unknown / invalid values
   dropped), the old one-key-per-setting storage migrated once.
-- **Distances**: 100 uu per metre (1 uu = 1 cm), measured (`tools/probes/probe_scale.py`).
+- **Distances**: 100 uu per metre (1 uu = 1 cm), measured (`_work/dev/tools/probes/probe_scale.py`).
 - **Translations**: `web/i18n/<code>.js`, one catalog per language (nine: en, de, es, fr, it, ja, ko, ru, zh; listed
   in `i18n/index.js`); static HTML uses
   `data-i18n` / `data-i18n-title`, JS uses `t("key", {vars})` (English fallback, numbers formatted
@@ -418,7 +418,7 @@ bottom-left message).
 - `shops.py`: the vending machines' stock, prices and the restock timer (`shops` / `shoptimer`), every 2 s.
 - `util.py`: shared helpers (`try_`, `call_str`, `def_name`, `addr`, `log_error`, `field`).
 - **Per-update / per-pass reads go through `util.field(obj, name)`** (the property looked up once per
-  class, then `_get_field`: 1-2 us instead of 15-24 us by name - tools/probes/probe_perf.txt); structs held
+  class, then `_get_field`: 1-2 us instead of 15-24 us by name - _work/dev/tools/probes/probe_perf.txt); structs held
   in hand (`loc.X`) and `_get_address()` are cheap already. Function calls cost ~18 us: cache them.
   Slow tasks are logged every 30 s (`helios_tracker_<game>.log`), `state` with its parts (skills / pawns /
   pickups / json - pawns.info / pawns.players, pickups.info / pickups.items: new descriptions, the players' part, gear
@@ -575,7 +575,7 @@ image placed at its shape's bounds in movie px; yaw 0 = up, clockwise
   fake level load through the collector, the server (page, image, SSE), and the page's JS under
   Node (DXT5 decode vs a reference decoder, world->map vs the probe samples).
 - In game: `pyexec helios_tracker/reload.py`; page edits only need a browser refresh.
-- Probes: `tools/probes/probe_map.py` (level, map info, volume), `tools/probes/probe_map2.py` (samples the
+- Probes: `_work/dev/tools/probes/probe_map.py` (level, map info, volume), `_work/dev/tools/probes/probe_map2.py` (samples the
   minimap's MapClip against the player position, to fit the transform).
 - Release: `tools/build_sdkmod.py` (`_work/dist/helios_tracker.sdkmod`: the package's git files, not `reload.py`;
   `.cache/` and logs are gitignored, so never in it). `tools/use_sdkmod.bat` runs it in the game in place of the
