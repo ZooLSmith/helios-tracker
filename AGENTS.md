@@ -195,6 +195,15 @@ bl2-helios-tracker/
 - Search engines: each page's head has its canonical address (`<link rel="canonical">`, the one without `.html`), the
   home's a WebSite JSON-LD (the site's name in results); `sitemap.xml` lists the pages, `robots.txt` points to it
   (and keeps `/live/` out). The icons: `favicon.png` (64) and `favicon-192.png` (Google wants a multiple of 48 px).
+- Not indexed, checked 2026-11-27 (Search Console, the home: "Crawled - currently not indexed", crawl and indexing
+  allowed, fetch successful, "Referring page: None detected"): nothing technical blocks it - Google read the page and
+  chose not to index it, for want of links from elsewhere (the GitHub repo, 0 stars, isn't on Google either). The live
+  `robots.txt` is Cloudflare's managed block (allows `*`, blocks AI-training bots only, `Google-Extended` among them:
+  not Search) followed by ours: unlocking it changes nothing, `/live/` stays out. Links that count: pages Google indexes
+  that link without `nofollow` - GitHub's (README, the repo's website) and Nexus's are `nofollow`; Reddit, the BL SDK
+  community's mod lists, a video's description; zoolsmith.com (pre-rendered since 2026-11-27: the link in its HTML,
+  its canonical without `www`; reindexing requested). Not `<lastmod>` in the sitemap (the user: it would do nothing).
+  The sitemap read "Temporary processing error": resubmit it.
 - Links without `.html` (`install`, `share?path=home`, the home `./`): GitHub Pages serves `/install` as
   `install.html`. Preview: `python tools/site_preview.py` (does the same; `python -m http.server` doesn't).
 - The home page (`body.home`): the bar as on every page (its logo too: one that comes and goes jars), its hero one action (Install, GitHub beside it);
