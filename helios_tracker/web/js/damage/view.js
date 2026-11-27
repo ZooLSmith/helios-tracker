@@ -20,6 +20,7 @@ import { saveSettings, settings } from "../settings.js";
 import { S } from "../state.js";
 import { saveDrawer } from "../ui/drawer.js";
 import { tipSections } from "../ui/hovertip.js";
+import { openDetail } from "../ui/detail.js";
 import { renderInspector } from "../ui/inspector.js";
 import { queryHtml, showFold } from "../ui/listfold.js";
 import { renderPlayers } from "../ui/players.js";
@@ -28,7 +29,7 @@ import { amountText, amountWidth, isShortened } from "./amount.js";
 import { LogIndex, eventKey } from "./logindex.js";
 import { animateRealtime, buildRealtime, updateRealtime } from "./realtime.js";
 import { bindRecap, recapHtml } from "./recap.js";
-import { TAGS, actorHtml, actorName, clockText, defName, watchIcons, whatIcons } from "./parts.js";
+import { TAGS, actorHtml, actorName, actorOnMap, clockText, defName, pathSection, watchIcons, whatIcons } from "./parts.js";
 import { eventMatches, hitMatches, searchWords } from "./search.js";
 import { FLAG, damageStore } from "./store.js";
 import { virtualList } from "./vlist.js";
@@ -42,8 +43,9 @@ const TO_TOP_AFTER = 150; // px down the Recap before it shows (the mission log'
 let lastAt = -Infinity, builtKey = "", listShown = "", vlist = null;
 const logIndex = new LogIndex(damageStore);
 
-export function openDamageLog() {
-  S.damageView = { query: "", tab: "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
+/** Opens the damage log (`state`: as it was - back from a panel opened from it). */
+export function openDamageLog(state = null) {
+  S.damageView = state || { query: "", tab: "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
   S.inspect = null;
   S.detail = null;
   S.missionView = null;
@@ -73,6 +75,7 @@ export function renderDamageView(resetScroll) {
     body.innerHTML = `<div class="mfilters">${tabs}${filters}</div><div id="dmList" class="damage"></div>` +
       `<button class="mtotop" id="dmToTop" title="${esc(t("mlog.toTop"))}">${icon("chevronUp")}</button>`;
     $("dmList").addEventListener("scroll", syncToTop, { passive: true });
+    $("dmList").addEventListener("click", locate);
     $("dmToTop").onclick = () => {
       if (vlist) vlist.toTop(); // (at once: a smooth scroll over thousands of lines, the new ones moving it meanwhile)
       else $("dmList").scrollTo({ top: 0, behavior: "smooth" });
@@ -92,6 +95,26 @@ export function renderDamageView(resetScroll) {
   }
   showFold("damageFold", body.querySelector(".mfilters")); // (the views and filters folded away or not: listfold.js)
   drawList(resetScroll);
+}
+
+/** A name still on the map clicked (parts.js actorOnMap - checked again: it may have died since the line was drawn):
+ *  its panel - the map's brackets around it, a line to it from the tracked player (draw.js) -, a back button to the
+ *  log as it was (the user: click the living ones to see where they are). */
+let backBound = false;
+function locate(e) {
+  const el = e.target instanceof Element ? e.target.closest("[data-dmloc]") : null;
+  if (!el) return;
+  const at = actorOnMap(damageStore, Number(el.dataset.dmloc));
+  if (!at) { el.classList.remove("loc"); return; }
+  e.stopPropagation();
+  if (!backBound) {
+    backBound = true;
+    $("inspector").addEventListener("click", (ev) => {
+      const back = ev.target instanceof Element ? ev.target.closest("[data-detail-back]") : null;
+      if (back && S.detail?.back?.k === "damage") openDamageLog(S.detail.back.state);
+    });
+  }
+  openDetail(at.kind, at.id);
 }
 
 /** Under the title: the search while the filters are folded away (Realtime has none). */
@@ -151,6 +174,7 @@ function hitHtml(store, h) {
     { kind: "meta", lines: [`${actorName(store, h.a)} → ${actorName(store, h.v)}`, clockText(store, h.t)] },
     { kind: "stats", lines: [isShortened(h.h + h.s) ? num(Math.round(h.h + h.s)) : "", el?.eln || "",
       h.h && h.s ? t("dmg.split", { h: num(Math.round(h.h)), s: num(Math.round(h.s)) }) : h.s ? t("dmg.shield") : ""] },
+    pathSection(store, h.w),
   ]);
   return `<div class="dmrow${h.f & FLAG.KILL ? " kill" : ""}"${tip}>` +
     `<span class="dmwho">${actorHtml(store, h.a)}<span class="dmarrow">→</span>${actorHtml(store, h.v)}</span>` +
@@ -165,6 +189,7 @@ function eventHtml(store, e) {
   const fx = e.kind === "fx+" || e.kind === "fx-";
   const tip = tipSections(t(eventKey(e)), [
     { kind: "meta", lines: [fx ? defName(store.whats.get(e.rest[1])) : "", clockText(store, e.t)] },
+    fx ? pathSection(store, e.rest[1]) : null,
   ]);
   return `<div class="dmrow ev ${esc(e.kind.replace(/\W/g, ""))}"${tip}><span class="dmwho">${who}</span>` +
     `<span class="dmtags"><span class="dmtag">${esc(t(eventKey(e)))}</span></span><span></span><span class="dmamt"></span></div>`;

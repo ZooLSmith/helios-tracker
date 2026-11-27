@@ -24,13 +24,41 @@ function actorLayer(def) {
   return id === "explosive" && def.ecol ? { ...layer, color: def.ecol } : layer;
 }
 
-// (a player: no marker - the user: their name is enough)
+// The map's objects by id (rebuilt when the list is a new one - each update's)
+let objectsFor = null, objectsById = new Map();
+const mapObject = (id) => {
+  if (objectsFor !== S.objects) { objectsFor = S.objects; objectsById = new Map(S.objects.map((o) => [o.i, o])); }
+  return objectsById.get(id);
+};
+
+/** Where an actor of the log is on the map now - {kind, id}, its panel's (detail.js openDetail) - or null: never on it,
+ *  gone, dead (the log knows: its map id, an address, may be another's by now - the user: only the living ones), or not
+ *  the same thing any more (another kind / name under that id). A player: null (the user: their name is enough). */
+export function actorOnMap(store, id) {
+  const def = store.actors.get(id);
+  if (!def?.m || def.k === "me" || def.k === "player" || def.k === "unattributed") return null;
+  if ((store.lives.get(id)?.death ?? -Infinity) > -Infinity) return null;
+  if (def.k === "object") {
+    const o = mapObject(def.m);
+    return o && o.n === def.n ? { kind: o.cat, id: o.i } : null;
+  }
+  const p = S.pawns.get(def.m);
+  return p && p.k === def.k && p.n === def.n && p.rs !== 2 && p.x != null ? { kind: p.k, id: p.i } : null;
+}
+
+// (a player: no marker - the user: their name is enough). One still on the map: a link (data-dmloc, the log's id - the
+// click checks again: damage/view.js)
 export const actorHtml = (store, id) => {
+  // (no tooltip of its own: it would hide its line's - what dealt it, its path; the line's says "No attacker → ...")
+  if (!id) return `<span class="dma none"><span class="nm">∅</span></span>`; // (null: a dash looked like the arrow - the user)
   const def = store.actors.get(id);
   if (!def) return `<span class="dma">?</span>`;
   if (def.k === "unattributed") return `<span class="dma unattributed"><span class="nm">${esc(t("dmg.unattributed"))}</span></span>`;
   const layer = def.k === "me" || def.k === "player" ? null : actorLayer(def);
-  return `<span class="dma ${esc(def.k || "")}">${layer ? `<span class="sw">${layerIcon(layer)}</span>` : ""}${nameHtml(def)}</span>`;
+  const loc = actorOnMap(store, id) ? ` loc" data-dmloc="${id}` : "";
+  // (its marker's colour, for its name to take a tint of in the Log - the user: names inline are hard to tell apart)
+  const tint = layer ? ` style="--dmc:${esc(layer.color)}"` : "";
+  return `<span class="dma ${esc(def.k || "")}${loc}"${tint}>${layer ? `<span class="sw">${layerIcon(layer)}</span>` : ""}${nameHtml(def)}</span>`;
 };
 
 /** An actor's pool - its max health + max shield, the damage it takes to kill it (the user: a shield can't be bypassed):
@@ -99,8 +127,21 @@ export function playerOrder(store) {
 
 export const defName = (def) => (def ? (def.raw ? prettyRaw(def.n) : def.n || "") : "");
 
-// (a co-op client's "unattributed": what the victims lost that no hit it saw explains - damage_client.py; ours to name)
+/** What dealt it, its path in the game as a tooltip section (a definition's - a skill's behaviour, an effect: its short
+ *  name isn't unique, the user's Oz kit slam and a Nova shield both "Behavior_CauseDamage_55"); null none (an item, an
+ *  actor). One part a line, each inside the one above, the last - its own name - emphasised (on one line: dense,
+ *  unreadable - the user). */
+export function pathSection(store, w) {
+  const parts = (store.whats.get(w)?.p || "").split(/[.:]/).filter(Boolean);
+  if (!parts.length) return null;
+  const last = parts.pop();
+  return { kind: "path", lines: [...parts.map((p, i) => (i ? "› " : "") + p), [parts.length ? "› " : "", last]] };
+}
+
+// (a co-op client's "unattributed": what the victims lost that no hit it saw explains - damage_client.py; ours to name;
+// id 0: the game named no attacker - the world: the vacuum's ticks, presequel.md - not "?", a name not known)
 export const actorName = (store, id) => {
+  if (!id) return t("dmg.noAttacker");
   const def = store.actors.get(id);
   return def?.k === "unattributed" ? t("dmg.unattributed") : defName(def) || "?";
 };

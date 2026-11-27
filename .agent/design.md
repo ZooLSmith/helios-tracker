@@ -537,3 +537,7 @@ recap.js took its rows):** three tabs in the drawer, one job each (view.js, sett
   (the mission log's) once ~100 lines down (the user: 50-200, not for a few), back to following. Next (agreed, not
   built): the Recap's totals per minute (a past minute never changes: only the current one and the window's edges
   from the hits) and its cards updated in place, not the whole list's HTML each time.
+- **Where things are** (the user, 2026-11-27): a name in the damage log still on the map is a link to its panel (the
+  map's brackets and line to it; parts.js actorOnMap - not a player, not a dead one: its map id, an address, may be
+  another's by now). Next, agreed for later: where it died - only on the killing blow (or a "died" event), the
+  level and x / y / z kept with it, so a dead enemy's line can still show where.

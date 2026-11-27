@@ -118,6 +118,7 @@ class DamageLog:
         self._queue: list[tuple[Any, ...]] = []  # ("h", row) / ("v", event, the row of the hit it happened in or None)
         self._floods: dict[tuple[int, int, int, int], list[Any]] = {}  # (attacker, target, what, element) -> its row
         self._down: dict[int, str] = {}  # a downed player's actor id -> "down" / "wind" (a second wind) / "dead"
+        self._owners: dict[int, int] = {}  # an inflictor's what id -> its owner's actor id, once seen (GAME.damage.owner)
         self._actors, self._what, self._elements = _Ids(), _Ids(), _Ids()
         self._sent: dict[tuple[str, int], dict[str, Any]] = {}
         self._reserved: dict[int, dict[str, Any]] = {}  # actor ids without an object -> their definitions (sent once)
@@ -134,7 +135,7 @@ class DamageLog:
         self.enabled = on
         if not on:
             self.stop()
-            self._queue, self._floods, self._down = [], {}, {}
+            self._queue, self._floods, self._down, self._owners = [], {}, {}, {}
             self._actors, self._what, self._elements = _Ids(), _Ids(), _Ids()
             self._sent, self._reserved = {}, {}
             self.hub.clear_events(CHANNEL)
@@ -283,8 +284,14 @@ class DamageLog:
         # who dealt it: the game's instigator - but a barrel's fire is the barrel's (the user: shown as its own source,
         # like an enemy - not the player who set it off), as the game ties it (GAME.damage.owner)
         owner = damage.owner(causer)
-        attacker, target = self._actor(owner if owner is not None else instigator), self._actor(victim)
         what = self._id(self._what, causer if causer is not None else source)
+        if owner is not None:
+            attacker = self._actor(owner)
+            self._owners[what] = attacker
+        else:  # (an inflictor seen with its owner, now without: the owner destroyed, the pointer nulled - still theirs:
+            # the user's log, a Cryo Vine's area burning on as "?")
+            attacker = self._owners.get(what) or self._actor(instigator)
+        target = self._actor(victim)
         element_id = self._id(self._elements, element)
         flags = (CRIT if crit else 0) | (TICK if kind == 1 else 0)
         t = self._ms()
@@ -476,6 +483,8 @@ class DamageLog:
             self._client.level_changed()
         for ids in (self._actors, self._what, self._elements):
             ids.prune()
+        alive = {entry[1] for entry in self._what.entries.values()}
+        self._owners = {what: owner for what, owner in self._owners.items() if what in alive}
         self._event([self._ms(), "level", 0, 0, -1, name])
 
     def _flush_floods(self, force: bool = False) -> None:

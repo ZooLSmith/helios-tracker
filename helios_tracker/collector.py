@@ -643,10 +643,14 @@ class Collector:
         """What dealt a hit, for the damage log: an item (a gun, a grenade...) by its name in the game and its item card's
         icon keys (inspector.card_keys: "wt" its type, "el" its element, "mf" its maker - the page shows those, the name
         in a tooltip), else its own object name - marked as a guess (a firing mode's explosion, a melee, a damage
-        source's class)."""
+        source's class). A definition (not an actor: a skill's behaviour, an effect...) also its path ("p", the tooltip's):
+        its short name isn't unique (Behavior_CauseDamage_55 is a Nova shield's and the Oz kit's slam - presequel.md)."""
         if self._is(obj, "Inventory"):
             return {**named(try_(lambda: item_name(obj), "") or "", str(obj.Name)), **(try_(lambda: card_keys(obj), {}) or {})}
-        return named("", str(obj.Name))
+        out = named("", str(obj.Name))
+        if not self._is(obj, "Actor") and (path := try_(lambda: str(obj._path_name()), "")):
+            out["p"] = path
+        return out
 
     def _damage_element(self, damage_type: Any) -> dict[str, Any]:
         """A hit's element, for the damage log: its definition's name, and as an item's (inspector.element_of - "el" its

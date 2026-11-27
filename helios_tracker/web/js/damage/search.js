@@ -31,7 +31,7 @@ export function hitMatches(words, store, h) {
   if (!words.length) return true;
   const el = store.elements.get(h.e);
   const text = [nameOf(store.actors.get(h.a)), nameOf(store.actors.get(h.v)), nameOf(store.whats.get(h.w)),
-    foldText(el?.eln || ""), ...TAG_KEYS.filter(([bit]) => h.f & bit).map(([, key]) => foldText(t(key)))].join(" ");
+    foldText(store.whats.get(h.w)?.p || ""), foldText(el?.eln || ""), ...TAG_KEYS.filter(([bit]) => h.f & bit).map(([, key]) => foldText(t(key)))].join(" ");
   return all(words, text);
 }
 

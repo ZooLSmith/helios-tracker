@@ -1,5 +1,6 @@
 // The game's data: the SSE stream (/events) and what each event does to the state.
 import { $ } from "./dom.js";
+import { fakePackets } from "./damage/fake.js";
 import { createFeed } from "./damage/feed.js";
 import { damageStore } from "./damage/store.js";
 import { decodeTexture } from "./dxt.js";
@@ -38,14 +39,16 @@ export function connect() {
     setStatus("bad", "status.bad");
     reloadWhenBack();
   };
-  const on = (name, fn) => es.addEventListener(name, (e) => {
+  const listen = (name, fn) => es.addEventListener(name, (e) => {
     if (es.readyState === EventSource.OPEN && !isLive()) setStatus("live", "status.live");
     fn(JSON.parse(e.data));
   });
+  // (fakePackets: a test aid's fake players, off unless asked - damage/fake.js; a record channel's on its whole)
+  const on = (name, fn) => listen(name, (msg) => fn(fakePackets(name, msg)));
   // a record channel: only what changed comes (server.py Hub); out of step (a bug): a new stream, everything again
-  const onRecords = (name, list, fn) => on(name, (msg) => {
+  const onRecords = (name, list, fn) => listen(name, (msg) => {
     const whole = keyed(name, list, msg);
-    if (whole) fn(whole);
+    if (whole) fn(fakePackets(name, whole));
     else { console.warn("record channel out of step, reconnecting:", name, msg.b, stores[name]?.v); es.close(); connect(); }
   });
   on("level", onLevel);
@@ -69,7 +72,8 @@ export function connect() {
 }
 
 // The damage log: its batches into the store (the Info tab's section and the panels read it, from the frames)
-const onDamage = createFeed(damageStore, (url) => fetch(url, { cache: "no-store" }).then((r) => r.json()), invalidate);
+const onDamage = createFeed(damageStore, (url) => fetch(url, { cache: "no-store" }).then((r) => r.json())
+  .then((r) => fakePackets("damage-history", r)), invalidate);
 
 /** The record channels' records as the page has them: name -> {v: version, meta: its own fields, recs: id -> record}. */
 const stores = {};

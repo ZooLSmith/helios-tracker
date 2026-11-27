@@ -240,7 +240,7 @@ canvas.dragging { cursor: grabbing; }
 #htip { position: fixed; pointer-events: none; background: var(--tip-bg); border: 1px solid var(--panel-edge);
   border-radius: 4px; padding: 5px 8px; display: none; font-size: 12px; z-index: 10; max-width: 300px; }
 #htip > b { display: block; font-size: 13px; margin-bottom: 2px; } /* the title (not a line's bold value: inline) */
-#htip .tl { display: block; color: var(--dim); }
+#htip .tl { display: block; color: var(--dim); overflow-wrap: anywhere; } /* (a word too long for it: broken, not overflowing) */
 #htip .tl + .tl { margin-top: 3px; }
 /* sections (tipSections): a divider between them; stats in the text's colour, a small heading, the description
    smaller */
@@ -252,6 +252,9 @@ canvas.dragging { cursor: grabbing; }
 #htip .sval { color: var(--text); font-weight: 700; font-synthesis-weight: auto; }
 #htip .tsec.bonus .tl { color: var(--skill-bonus); } /* an item's bonus ranks: blue, like the game's */
 #htip .tsec.desc .tl { font-size: 11.5px; line-height: 1.35; }
+#htip .tsec.path .tl { font: 10.5px/1.3 ui-monospace, Consolas, monospace; } /* a game path, a part a line (damage/parts.js) */
+#htip .tsec.path .tl + .tl { margin-top: 1px; }
+#htip .tsec.path .sval { color: var(--text, inherit); }
 #tip b { display: block; font-size: 13px; }
 /* a pickup's own icon (the game's): in the bottom right corner, the text clear of it */
 #tip.hasicon { padding-right: 58px; min-height: 44px; }

@@ -219,6 +219,25 @@ notes.md "The Pre-Sequel's rarity table"; a mission's objective order - notes.md
   - The vacuum: `Status_Vacuum` (`STATUS_EFFECT_Vacuum`) ticks on everything in the open, ~3 a second each, most of them
     0 damage (an enemy's; a player's to their oxygen only - DamageDealtToOxygen, FinalDamage 0): not logged (a hit for
     nothing isn't - damage.py _read).
+    Who applies it (2026-11-27, the packages read offline - every reference to the object): only
+    `GD_Cork_MoonBoots.Skills.Skill_InVacuum_StatusEffect` (Startup.upk), its two `Behavior_AttemptStatusEffect_142` /
+    `_143` - the skill the game runs on whoever is in a vacuum (GlobalsDefinition.VacuumSkills): a vacuum tick's
+    inflictor is that behaviour (the "142" the user saw), its attacker None. Not always nobody's, though: enemies' air
+    masks / face plates (GD_ScavShared / GD_DahlShared HitRegion_AirMask, GD_SpacemanShared HitRegion_FacePlate) run an
+    `OzBehavior_Vacuum` in mode EVacuum_LostBreathingDevice when shot off, and the class has a
+    `ControllerResponsibleForVacuumDamage` - the game keeps who broke it, and that enemy's vacuum ticks carry them
+    as attacker (seen below). Other users of OzBehavior_Vacuum: the atmosphere volumes,
+    air domes, oxygen cracks, Janey's AI.
+  **Seen** (probe_null_attacker.py, 2026-11-27, solo, Aurelia): the vacuum's ticks come from two behaviours - `_142`
+  (everyone in the open: 425 ticks, attacker None, the effect's EventInstigator None - the world, nobody behind it) and
+  `_143` (a Scav whose air mask the player shot off: 46 ticks, attacker the player's controller, the effect's
+  EventInstigator too - credited as is). So a vacuum tick without an attacker is the vacuum itself, never a lost one.
+  A behaviour as an inflictor is a definition's object: its short name isn't unique (`Behavior_CauseDamage_55` is
+  `GD_Shields.Skills.Nova_Shield_Skill_Singularity`'s in Startup.upk, and also Aurelia's Oz kit slam - `PlayerEvents_Baroness`,
+  OzWillowDmgSource_Slam, DmgType_Corrosive_Impact; its `_57` the slam's DmgType_AirMaskShatter): its path (Outer chain)
+  is what says where it comes from. Also seen: an interactive object's TakeDamage gets InstigatedBy None for every
+  hit (guns, melee, slams, a turret), the inflictor's Owner / Instigator the shooter - the log reads the pipeline's
+  DamageInstigator instead, not checked there yet.
 
 ### 2026-11-19: travel hints - off (the stations unlocked can't be read)
 

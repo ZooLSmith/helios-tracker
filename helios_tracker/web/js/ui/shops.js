@@ -187,7 +187,10 @@ export function initShops() {
   $("inspector").addEventListener("click", (e) => {
     const el = e.target instanceof Element ? e.target.closest("[data-open-shop], [data-shop-tab], [data-detail-back]") : null;
     if (!el) return;
-    if (el.dataset.detailBack != null) { openShops(S.detail && S.detail.back ? S.detail.back.id : null); return; } // (detail.js)
+    if (el.dataset.detailBack != null) { // (detail.js: back to the vending machines - the damage log's: damage/view.js)
+      if (S.detail?.back?.k === "shops") openShops(S.detail.back.id);
+      return;
+    }
     if (el.dataset.openShop) { openShops(el.dataset.openShop); return; } // a machine's panel (detail.js): its stock
     settings.ui.shopTab = el.dataset.shopTab;
     saveSettings();

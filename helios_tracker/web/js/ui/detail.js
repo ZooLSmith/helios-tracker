@@ -15,9 +15,9 @@ import { machineStockHtml } from "./shops.js";
 import { foldText, missionItemNotYet, missionsById } from "../missions.js";
 
 /** Opens an object's / marker's panel. From the vending machines' list: a back button to it (`back`: that machine
- *  first on return - shops.js). */
+ *  first on return - shops.js); from the damage log: to it, as it was (its state - damage/view.js). */
 export function openDetail(kind, id) {
-  S.detail = { kind, id, back: S.shopView ? { k: "shops", id } : null };
+  S.detail = { kind, id, back: S.shopView ? { k: "shops", id } : S.damageView ? { k: "damage", state: S.damageView } : null };
   S.inspect = null;
   S.missionView = null;
   S.shopView = null;

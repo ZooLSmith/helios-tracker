@@ -21,9 +21,9 @@ import { esc } from "../dom.js";
 import { num, t } from "../i18n.js";
 import { tipSections } from "../ui/hovertip.js";
 import { amountText, isShortened } from "./amount.js";
-import { barHtml, legendHtml, partLabel, percentText } from "./bars.js";
+import { barHtml, partLabel, percentText } from "./bars.js";
 import { eventKey } from "./logindex.js";
-import { actorHtml, actorName, clockText, defName, elementIcon, isPlayer, maxPool, playerOrder, whatIcons } from "./parts.js";
+import { actorHtml, actorName, clockText, defName, elementIcon, isPlayer, maxPool, pathSection, playerOrder, sourceColor, whatIcons } from "./parts.js";
 import { eventMatches, hitMatches } from "./search.js";
 import { FLAG, contribution, isHeal } from "./store.js";
 
@@ -31,21 +31,35 @@ const ACTORS = 100; // cards at most
 const FOLD_SHARE = 0.02; // a row under this share of what its actor took: folded (design.md: ~2 %, to tune)
 const MIN_WIDTH = 0.04; // a bar's track never narrower than this share (a Psycho beside a boss: still a bar)
 
-/** The effects still going on (applied, not ended - the events: exact), as of the kept events: victim -> Set(who
- *  applied them). */
+/** The effects still going on, now: victim -> Set(who applied them). Applied and not ended (the events), but the events
+ *  alone leave some on for good (the user: "Still going" kept effects over long ago) - an end can come without the
+ *  instigator its start had (ticks from "?" right after an "effect ended" - the user's log, Tork): an end without one
+ *  closes the oldest still open of that effect on that victim. And only with proof it's on: a tick from them on it in
+ *  the last RUNNING_MS (a tick every ~0.33 s - notes.md), the victim not dead. */
+const RUNNING_MS = 2000;
 function runningEffects(store) {
-  const count = new Map();
+  const open = new Map(); // victim|effect -> [who applied it, ...], oldest first
   for (const e of store.events) {
     if (e.kind !== "fx+" && e.kind !== "fx-") continue;
-    const key = `${e.actor}|${e.other}|${e.rest[1]}`;
-    const n = (count.get(key) || 0) + (e.kind === "fx+" ? 1 : -1);
-    if (n > 0) count.set(key, n); else count.delete(key);
+    const key = `${e.actor}|${e.rest[1]}`;
+    let list = open.get(key);
+    if (e.kind === "fx+") { if (!list) open.set(key, list = []); list.push(e.other); continue; }
+    if (!list) continue;
+    const i = e.other ? list.indexOf(e.other) : 0;
+    list.splice(i >= 0 ? i : 0, 1); // (an instigator not among them: the oldest closed - the same reason)
+    if (!list.length) open.delete(key);
   }
+  const now = store.now(), ticking = new Set();
+  store.eachHitBack(now - RUNNING_MS, now, (h) => { if (h.f & FLAG.TICK) ticking.add(`${h.v}|${h.a}`); });
   const out = new Map();
-  for (const key of count.keys()) {
-    const [victim, by] = key.split("|").map(Number);
-    if (!out.has(victim)) out.set(victim, new Set());
-    out.get(victim).add(by);
+  for (const [key, list] of open) {
+    const victim = Number(key.split("|")[0]);
+    if ((store.lives.get(victim)?.death ?? -Infinity) > -Infinity) continue;
+    for (const by of list) {
+      if (!ticking.has(`${victim}|${by}`)) continue;
+      if (!out.has(victim)) out.set(victim, new Set());
+      out.get(victim).add(by);
+    }
   }
   return out;
 }
@@ -179,6 +193,7 @@ function takenRowHtml(store, victimId, r) {
     { kind: "meta", lines: [`${actorName(store, r.a)} → ${actorName(store, victimId)}`] },
     { kind: "stats", lines: [isShortened(r.amount) ? num(Math.round(r.amount)) : "", el?.eln || "",
       r.crits ? t("dmg.critsN", { n: r.crits }) : ""] },
+    pathSection(store, r.w),
   ]);
   const kill = r.kills > 0;
   return `<div class="dmsrow${kill ? " kill" : ""}"${tip}><span class="dmwho">${actorHtml(store, r.a)}` +
@@ -213,6 +228,45 @@ function takenRowsHtml(store, x, running, more) {
   return `<div class="dmrows">${html}</div>`;
 }
 
+/** The Enemies tab's head, in the legend's place (the user: each player to their colour's left; the enemies' tab not
+ *  made taller - "don't pollute"): a short row per player who dealt some - their colour and name, a thin bar of
+ *  their share of the contribution on the window's enemies (split hits / ticks / slag as the enemies' bars, a segment's
+ *  tooltip saying which), the share, the amount, their kills; a click opens their tab (bindRecap). The others (enemies
+ *  on each other, barrels, the world) left out - the user. Alone: their contribution and kills, for the tabs' bar. */
+function playersHtml(store, data) {
+  const ids = playerOrder(store);
+  if (!ids.length) return "";
+  const parts = new Map(ids.map((id) => [id, [0, 0, 0]]));
+  for (const x of data.victims.values()) {
+    for (const [id, p] of x.parts) {
+      const mine = parts.get(id);
+      if (mine) for (let k = 0; k < 3; k++) mine[k] += p[k];
+    }
+  }
+  const sum = (p) => p[0] + p[1] + p[2];
+  const total = [...parts.values()].reduce((s, p) => s + sum(p), 0);
+  // (what it is - the user: not obvious -, its exact number when shortened)
+  const exactTip = (x) => tipSections(t("dmg.contribution"), [{ kind: "meta", lines: [t("dmg.contributionTip")] },
+    { kind: "stats", lines: [isShortened(x) ? num(Math.round(x)) : ""] }]);
+  const stat = (label, text, tip = "") => `<span class="dmstat"${tip}><span class="dmstatl">${esc(label)}</span>${esc(text || "–")}</span>`;
+  if (ids.length === 1) { // (alone: their amount and kills only - no bar, no name -, right of the tabs: the user)
+    const kills = data.players.get(ids[0])?.kills || 0;
+    return `<span class="dmsolo">` + stat(t("dmg.dmgShort"), total ? amountText(total) : "", exactTip(total)) +
+      stat(t("dmg.kills"), kills ? num(kills) : "") + `</span>`;
+  }
+  // (those who took nothing off an enemy in the window: no row - the user, as the legend had them)
+  const rows = ids.filter((id) => sum(parts.get(id)) > 0);
+  if (!rows.length) return "";
+  return `<div class="dmplayers">` + rows.map((id) => {
+    const p = parts.get(id), mine = sum(p), kills = data.players.get(id)?.kills || 0;
+    return `<div class="dmprow" data-dmrecap="${id}">` +
+      `<span class="dmkey"><i style="--c:${sourceColor(store, id)}"></i>${esc(actorName(store, id))}</span>` +
+      barHtml(store, new Map([[id, p]]), total > 0 ? mine / total : 0) +
+      `<span class="dmpct">${esc(percentText(mine, total))}</span>` +
+      `<span class="dmamt"${exactTip(mine)}>${esc(amountText(mine))}</span>` + stat(t("dmg.kills"), kills ? num(kills) : "") + `</div>`;
+  }).join("") + `</div>`;
+}
+
 /** The Enemies tab's HTML. */
 function enemiesHtml(store, data, words, more) {
   const running = runningEffects(store);
@@ -224,9 +278,7 @@ function enemiesHtml(store, data, words, more) {
   // (an unknown pool - never seen on the map, an object: what it took stands for it)
   const sizeOf = (x) => x.pool || x.total;
   const biggest = Math.max(...shown.map(sizeOf), 1);
-  const seen = new Set();
-  for (const x of shown) for (const id of x.parts.keys()) seen.add(id);
-  return legendHtml(store, seen) + shown.map((x) => {
+  return (playerOrder(store).length > 1 ? playersHtml(store, data) : "") + shown.map((x) => {
     const dead = x.death > -Infinity, size = sizeOf(x);
     const from = running.get(x.id), fx = from ? [...new Set([...x.rows.values()]
       .filter((r) => r.tick && from.has(r.a)).map((r) => r.e))].map((e) => elementIcon(store, e)).join("") : "";
@@ -247,7 +299,7 @@ function tilesHtml(store, p) {
     note || (x && isShortened(x)) ? tipSections(label, [{ kind: "meta", lines: [note] },
       { kind: "stats", lines: [x && isShortened(x) ? num(Math.round(x)) : ""] }]) : ""];
   const groups = [
-    ["dmg.offense", [amount(t("dmg.dealt"), p.dealt), amount(t("dmg.contribution"), p.contrib, "", t("dmg.contributionTip")),
+    ["dmg.offense", [amount(t("dmg.dealt"), p.dealt, "", t("dmg.dealtTip")), amount(t("dmg.contribution"), p.contrib, "", t("dmg.contributionTip")),
       amount(partLabel(store, 2), p.slag), [t("dmg.kills"), count(p.kills)],
       [t("dmg.crits"), p.shots ? percentText(p.crits, p.shots) : ""]]],
     ["dmg.survival", [amount(t("dmg.taken"), p.taken), [t("dmg.downed"), count(p.downed), "bad"],
@@ -270,7 +322,7 @@ function playerHtml(store, data, id) {
   return head + `<div class="dmrows"><div class="dmsubhead">${esc(t("dmg.weapons"))}</div>` + rows.map((r) => {
     const what = defName(store.whats.get(r.w)), el = store.elements.get(r.e);
     const tip = tipSections(what || "?", [{ kind: "stats", lines: [isShortened(r.amount) ? num(Math.round(r.amount)) : "",
-      el?.eln || "", r.crits ? t("dmg.critsN", { n: r.crits }) : "", r.kills ? `${t("dmg.kills")}: ${num(r.kills)}` : ""] }]);
+      el?.eln || "", r.crits ? t("dmg.critsN", { n: r.crits }) : "", r.kills ? `${t("dmg.kills")}: ${num(r.kills)}` : ""] }, pathSection(store, r.w)]);
     return `<div class="dmsrow${r.kills ? " kill" : ""}"${tip}><span class="dmwho">${whatIcons(store, r.w, r.e) || `<span class="dmwhat"></span>`}` +
       `<span class="nm">${esc(what || "?")}</span></span><span class="dmtags"><span class="dmtag">${esc(percentText(r.amount, p.dealt))}</span></span>` +
       `<span class="dmcount">${esc(countText(r))}</span><span class="dmamt">${esc(amountText(r.amount))}</span></div>`;
@@ -323,7 +375,7 @@ export function recapHtml(store, t1, t2, words = [], state = { tab: "enemies", m
   const tabs = `<div class="mtools dmrecaptabs"><span class="seg">` +
     `<button data-dmrecap="enemies" class="${tab === "enemies" ? "on" : ""}">${esc(t("dmg.enemies"))}</button>` +
     ids.map((id) => `<button data-dmrecap="${id}" class="${tab === id ? "on" : ""}">${esc(actorName(store, id))}</button>`).join("") +
-    `</span></div>`;
+    `</span>${tab === "enemies" && ids.length === 1 ? playersHtml(store, data) : ""}</div>`;
   return tabs + (tab === "enemies" ? enemiesHtml(store, data, words, state.more) : playerHtml(store, data, tab));
 }
 

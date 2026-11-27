@@ -510,6 +510,11 @@
 .dmsrow.kill .dmamt { color: var(--bad); }
 .dmcount { color: var(--dim); font-size: 10px; font-variant-numeric: tabular-nums; }
 .dmpinned { border-bottom: 1px solid var(--panel-edge); margin-bottom: 2px; padding-bottom: 2px; }
+/* a name still on the map: a link to its panel (damage/view.js locate) */
+#dmList .dma.loc { cursor: pointer; }
+#dmList .dma.loc:hover .nm { text-decoration: underline; }
+.dma.none .nm { opacity: .55; }
+#dmList .dma[style] .nm { color: color-mix(in srgb, var(--dmc) 40%, currentColor); } /* (its marker's tint - parts.js actorHtml) */
 /* a player's numbers in the Recap (recap.js tilesHtml): the same columns in every group, an empty one a dim dash */
 .dmtiles { margin: 2px 0 4px; }
 .dmtrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 3px; margin: 2px 0 5px; }
@@ -546,6 +551,16 @@
 .dmlegend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; font-size: 11px; color: var(--dim); }
 .dmkey { display: inline-flex; align-items: center; gap: 4px; }
 .dmkey i { display: inline-block; width: 10px; height: 8px; border-radius: 2px; background: var(--c); }
+/* the Recap's players, in the legend's place (recap.js playersHtml): a short row each - name, a thin bar, share, amount, kills */
+.dmplayers { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto auto auto; gap: 3px 8px; align-items: center;
+  margin: 0 0 8px; font-size: 11px; }
+.dmprow { display: contents; cursor: pointer; }
+.dmprow:hover .dmkey { text-decoration: underline; }
+.dmplayers .dmbarbox { margin: 0; }
+.dmplayers .dmtrackbar { height: 5px; border-radius: 2px; }
+.dmplayers .dmpct, .dmplayers .dmamt { text-align: right; font-variant-numeric: tabular-nums; }
+.dmplayers .dmpct { color: var(--dim); }
+.dmsolo { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 11px; } /* (alone: in the tabs' bar) */
 /* Realtime (damage/realtime.js): a card per enemy - its name, what it lost, its bar; a dead one translucent, struck
    through, until it goes; the cards moved in JS (their transform: the Refresh rate's frames - no CSS transition) */
 .dmswap { height: 2px; margin: 0 0 4px; }
