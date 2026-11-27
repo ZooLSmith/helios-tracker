@@ -135,7 +135,7 @@ export function missionAreas(missions) {
     .sort((a, b) => (a.area === "") - (b.area === "") || a.nodes[0].m.num - b.nodes[0].m.num);
 }
 
-/** The missions matching a search (query.js: in the name, area, giver, turn-in, and what the page shows on its row - shown(m, state): its words,
+/** The missions matching a search (query.js: in the name, its places - given at, its step's, turned in at (whereTo) -, giver, turn-in, and what the page shows on its row - shown(m, state): its words,
  *  "Lv 14", "Active", "You're here"... - typed as seen), in mission order, as nodes
  *  { m, state } - locked ones too. */
 export function searchMissions(missions, query, shown = () => "") {
@@ -144,7 +144,7 @@ export function searchMissions(missions, query, shown = () => "") {
   const byId = new Map(missions.map((m) => [m.i, m]));
   return missions
     .map((m) => ({ m, state: missionState(m, byId), children: [] }))
-    .filter((n) => queryMatches(q, foldText([n.m.n, n.m.area, n.m.giver, n.m.turnin, shown(n.m, n.state)].join(" "))))
+    .filter((n) => queryMatches(q, foldText([n.m.n, n.m.area, n.m.go?.a, n.m.tin?.a, n.m.giver, n.m.turnin, shown(n.m, n.state)].join(" "))))
     .sort((a, b) => a.m.num - b.m.num);
 }
 
