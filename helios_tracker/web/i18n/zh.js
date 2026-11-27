@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "回顧",
   "dmg.view.log": "記錄",
   "dmg.search": "搜尋：名稱、武器、元素、暴擊…",
-  "search.tip": "逗號：符合任一條件（rakk, bullymong）。同一條件中的詞：全部符合。-詞：排除含有它的行",
+  "search.tip": "rakk 暴擊：同時含有兩個詞的行\nrakk, bullymong：含有任一個的行\nrakk 暴擊, bullymong 暴擊：Rakk 或 Bullymong 的暴擊\n-暴擊：不含該詞的行\n\"lv 4\"：完全相同的詞（不含 Lv 14）",
   "dmg.windowTip": "顯示的時間（保留的命中之內）：拖曳把手",
   "dmg.dealt": "造成",
   "dmg.taken": "承受",

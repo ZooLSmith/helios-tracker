@@ -226,8 +226,11 @@ export function initLayers() {
   });
 
   const search = $("layerSearch");
-  search.addEventListener("input", () => renderFound());
-  search.addEventListener("keydown", (e) => { if (e.key === "Escape" && search.value) { search.value = ""; renderFound(); } });
+  const keep = () => { settings.ui.layerQuery = search.value; saveSettings(); renderFound(); };
+  search.value = settings.ui.layerQuery; // (kept: settings.js)
+  if (search.value) renderFound();
+  search.addEventListener("input", keep);
+  search.addEventListener("keydown", (e) => { if (e.key === "Escape" && search.value) { search.value = ""; keep(); } });
   $("layerFound").addEventListener("click", (e) => { // a result: its panel (a player: their inspector)
     const link = e.target.closest("[data-open-detail]");
     if (link) openThing(link.dataset.kind, link.dataset.openDetail);

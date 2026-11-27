@@ -311,7 +311,9 @@
 .mbest { align-items: center; padding-top: 3px; padding-bottom: 3px; }
 .mbest .mrank { flex: none; width: 16px; text-align: right; color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
 .mbest .mbody { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.mbest .mbody .mn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mbest .mbody .mn { display: flex; align-items: center; gap: 4px; white-space: nowrap; } /* a long name cut, never its level */
+.mbest .mn .mname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mbest .mn .mlv { flex: none; }
 .mbest .msub { color: var(--dim); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* (a badge in them - its level, "You're here" - an inline-block of a set height, and a pixel of room above and below:
    their overflow: hidden, for the ellipsis, cut its edge's top and bottom otherwise) */

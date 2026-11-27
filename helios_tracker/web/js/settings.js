@@ -56,6 +56,7 @@ export function defaults() {
       // the mission / damage log's chevron, a cycle (ui/listfold.js): "plain" (the list, its filters folded away),
       // "filters" (the list and its filters), "collapsed" (the list alone, the counts hidden, the drawer half the page)
       missionFold: "filters", damageFold: "filters",
+      damageQuery: "", missionQuery: "", layerQuery: "", // the searches (query.js) kept: often a preference, not a passing filter (the user)
       panelCollapsed: false, // the left panel folded (its title row and the level only)
       closedInfo: [], // the Info tab's sections folded (their data-sec: "mission", "shops", "players")
       settingsTab: "who", // the Settings tab's own tab: a group of ui/panel.js GROUPS ("who", "map", "panels", "perf")

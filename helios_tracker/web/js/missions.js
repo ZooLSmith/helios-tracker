@@ -135,16 +135,17 @@ export function missionAreas(missions) {
     .sort((a, b) => (a.area === "") - (b.area === "") || a.nodes[0].m.num - b.nodes[0].m.num);
 }
 
-/** The missions matching a search (query.js: in the name, area, giver or turn-in), in mission order, as nodes
+/** The missions matching a search (query.js: in the name, area, giver, turn-in, and what the page shows on its row - shown(m, state): its words,
+ *  "Lv 14", "Active", "You're here"... - typed as seen), in mission order, as nodes
  *  { m, state } - locked ones too. */
-export function searchMissions(missions, query) {
+export function searchMissions(missions, query, shown = () => "") {
   const q = parseQuery(query);
   if (q.empty) return [];
   const byId = new Map(missions.map((m) => [m.i, m]));
   return missions
-    .filter((m) => queryMatches(q, foldText([m.n, m.area, m.giver, m.turnin].join(" "))))
-    .sort((a, b) => a.num - b.num)
-    .map((m) => ({ m, state: missionState(m, byId), children: [] }));
+    .map((m) => ({ m, state: missionState(m, byId), children: [] }))
+    .filter((n) => queryMatches(q, foldText([n.m.n, n.m.area, n.m.giver, n.m.turnin, shown(n.m, n.state)].join(" "))))
+    .sort((a, b) => a.m.num - b.m.num);
 }
 
 /** Whether a node or anything under it is visible (locked ones hidden unless showLocked). */

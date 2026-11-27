@@ -430,7 +430,7 @@ export default {
   "dmg.view.recap": "Recap",
   "dmg.view.log": "Log",
   "dmg.search": "Search: a name, a weapon, an element, crit...",
-  "search.tip": "Commas: any of the terms (rakk, bullymong). A term's words: all of them. -word: the lines with it left out",
+  "search.tip": "rakk crit: lines with both words\nrakk, bullymong: lines with either\nrakk crit, bullymong crit: Rakk's or Bullymong's crits\n-crit: lines without it\n\"lv 4\": these exact words (not Lv 14)",
   "dmg.windowTip": "The time shown, within the hits kept: drag the handles",
   "dmg.dealt": "Dealt",
   "dmg.taken": "Taken",

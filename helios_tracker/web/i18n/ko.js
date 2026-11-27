@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "요약",
   "dmg.view.log": "기록",
   "dmg.search": "검색: 이름, 무기, 속성, 치명타...",
-  "search.tip": "쉼표: 어느 하나라도 일치 (rakk, bullymong). 한 항목의 단어: 모두 일치. -단어: 그 단어가 있는 줄 제외",
+  "search.tip": "rakk 치명타: 두 단어가 모두 있는 줄\nrakk, bullymong: 둘 중 하나가 있는 줄\nrakk 치명타, bullymong 치명타: Rakk 또는 Bullymong의 치명타\n-치명타: 그 단어가 없는 줄\n\"lv 4\": 그 단어 그대로 (Lv 14 제외)",
   "dmg.windowTip": "표시할 시간(보관된 타격 안에서): 핸들을 끌기",
   "dmg.dealt": "준 피해",
   "dmg.taken": "받은 피해",

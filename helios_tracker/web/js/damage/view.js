@@ -46,7 +46,7 @@ const logIndex = new LogIndex(damageStore);
 
 /** Opens the damage log (`state`: as it was - back from a panel opened from it). */
 export function openDamageLog(state = null) {
-  S.damageView = state || { query: "", tab: settings.ui.recapTab || "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
+  S.damageView = state || { query: settings.ui.damageQuery, tab: settings.ui.recapTab || "enemies", more: new Set() }; // (tab, more: the Recap's - recap.js)
   S.inspect = null;
   S.detail = null;
   S.missionView = null;
@@ -85,7 +85,7 @@ export function renderDamageView(resetScroll) {
       b.onclick = () => { settings.ui.damageTab = b.dataset.dmview; saveSettings(); renderDamageView(true); };
     }
     if (view !== "realtime") {
-      $("dmSearch").oninput = (e) => { S.damageView.query = e.target.value; showQuery(); drawList(true); };
+      $("dmSearch").oninput = (e) => { S.damageView.query = settings.ui.damageQuery = e.target.value; saveSettings(); showQuery(); drawList(true); };
       bindRange(body.querySelector("[data-dmrange]"), store, () => drawList(false));
     }
     listShown = "";

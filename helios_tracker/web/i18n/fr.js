@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "Récap",
   "dmg.view.log": "Journal",
   "dmg.search": "Rechercher : un nom, une arme, un élément, critique...",
-  "search.tip": "Virgules : l'un des termes (rakk, bullymong). Les mots d'un terme : tous. -mot : les lignes qui l'ont écartées",
+  "search.tip": "rakk critique : les lignes avec les deux mots\nrakk, bullymong : les lignes avec l'un ou l'autre\nrakk critique, bullymong critique : les critiques de Rakk ou de Bullymong\n-critique : les lignes sans ce mot\n\"niv 4\" : exactement ces mots (pas Niv 14)",
   "dmg.windowTip": "La période affichée, parmi les coups gardés : déplacez les poignées",
   "dmg.dealt": "Infligés",
   "dmg.taken": "Subis",

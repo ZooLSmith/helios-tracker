@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "まとめ",
   "dmg.view.log": "ログ",
   "dmg.search": "検索：名前、武器、属性、クリティカル…",
-  "search.tip": "カンマ: いずれかの語に一致 (rakk, bullymong)。1 つの語の単語: すべて一致。-単語: それを含む行を除外",
+  "search.tip": "rakk クリティカル: 両方の語を含む行\nrakk, bullymong: どちらかを含む行\nrakk クリティカル, bullymong クリティカル: Rakk か Bullymong のクリティカル\n-クリティカル: その語を含まない行\n\"lv 4\": その語のまま (Lv 14 は含まない)",
   "dmg.windowTip": "表示する時間（保持中のヒット内）：ハンドルをドラッグ",
   "dmg.dealt": "与ダメージ",
   "dmg.taken": "被ダメージ",

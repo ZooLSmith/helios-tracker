@@ -19,7 +19,7 @@ const STATE_ICON = { done: "check", active: "objective", ready: "checkCircle", a
 /** Opens the log: a mission's details (id), or the tree (no id). Back from a mission opened
  *  directly: the tree. */
 export function openMissionLog(id = null) {
-  S.missionView = { id, history: [] };
+  S.missionView = { id, history: [], query: settings.ui.missionQuery };
   S.inspect = null;
   S.detail = null;
   S.shopView = null;
@@ -167,10 +167,18 @@ function bestHeadHtml() {
   return html;
 }
 
+/** What a mission's rows show besides its name, for the search (searchMissions: "Lv 14", "Active", "You're here",
+ *  typed as seen). */
+const shownText = (m, state) => [
+  m.ml ? t(m.mlk ? "best.lv" : "best.lvWould", { n: m.ml }) : "", stateText({ m, state }),
+  state !== "done" && state !== "locked" && isHere(whereTo(m, state), S.level) ? t("best.here") : "",
+  m.plot ? t("mdetail.storyFlag") : "", S.log && S.log.tracked === m.i ? t("mdetail.tracked") : "",
+].join(" ");
+
 function bestHtml(query = "") {
   const { player, goal, ranked } = bestRanking();
   // a search narrows the ranking (its goal and order kept)
-  const matching = query.trim() ? new Set(searchMissions(S.log.missions, query).map((n) => n.m.i)) : null;
+  const matching = query.trim() ? new Set(searchMissions(S.log.missions, query, shownText).map((n) => n.m.i)) : null;
   const rows = matching ? ranked.rows.filter((r) => matching.has(r.m.i)) : ranked.rows;
   let html = "";
   if (!rows.length) return `<div class="muted">${esc(t(matching ? "mlog.noMatch" : "best.none"))}</div>`;
@@ -188,7 +196,7 @@ function bestHtml(query = "") {
       (goal === "effort" || goal === "finish" ? `<span class="mleft">${esc(t("best.left", { n: r.effort }))}</span>` : "");
     return `<div class="mbest mrow ${r.state}${m.plot ? " story" : ""}${here ? " here" : ""}" data-mission="${esc(m.i)}" title="${esc(stateText(r))}">` +
       `<span class="mrank">${n + 1}</span><span class="mico">${icon(STATE_ICON[r.state])}</span>` +
-      `<span class="mbody"><span class="mn">${nameHtml(m)} ${levelBadge(m, player)}</span>${lines}</span>` +
+      `<span class="mbody"><span class="mn"><span class="mname">${nameHtml(m)}</span>${levelBadge(m, player)}</span>${lines}</span>` +
       `<span class="mval">${values}</span></div>`;
   }).join("") + `</div>`;
   if (ranked.tooHigh) html += `<div class="muted mhidden">${esc(t("best.tooHigh", { n: ranked.tooHigh, lv: ranked.minTooHigh }))}</div>`;
@@ -247,7 +255,7 @@ function listHtml() {
   const grouping = GROUPINGS.includes(settings.ui.missionGroup) ? settings.ui.missionGroup : "chain";
   if (grouping === "best") return bestHtml(query);
   if (query.trim()) {
-    const found = searchMissions(missions, query).filter((n) => showLocked || n.state !== "locked");
+    const found = searchMissions(missions, query, shownText).filter((n) => showLocked || n.state !== "locked");
     return found.length ? `<div class="mtree">${found.map((n) => rowHtml(n, 0, true, true)).join("")}</div>`
       : `<div class="muted">${esc(t("mlog.noMatch"))}</div>`;
   }
@@ -429,7 +437,8 @@ export function initMissionLog() {
   // Typing a search: only the list under the box is redrawn (the box keeps its focus)
   $("inspector").addEventListener("input", (e) => {
     if (e.target.id !== "mSearch" || !S.missionView) return;
-    S.missionView.query = e.target.value;
+    S.missionView.query = settings.ui.missionQuery = e.target.value;
+    saveSettings();
     refreshList();
   });
   $("inspector").addEventListener("change", (e) => {

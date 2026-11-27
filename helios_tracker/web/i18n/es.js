@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "Resumen",
   "dmg.view.log": "Registro",
   "dmg.search": "Buscar: un nombre, un arma, un elemento, crítico...",
-  "search.tip": "Comas: cualquiera de los términos (rakk, bullymong). Las palabras de un término: todas. -palabra: fuera las líneas que la tienen",
+  "search.tip": "rakk crítico: líneas con ambas palabras\nrakk, bullymong: líneas con cualquiera\nrakk crítico, bullymong crítico: críticos de Rakk o de Bullymong\n-crítico: líneas sin esa palabra\n\"nv 4\": exactamente esas palabras (no NV 14)",
   "dmg.windowTip": "El periodo mostrado, dentro de los golpes guardados: arrastra los controles",
   "dmg.dealt": "Hecho",
   "dmg.taken": "Recibido",

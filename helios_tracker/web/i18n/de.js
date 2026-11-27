@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "Rückblick",
   "dmg.view.log": "Protokoll",
   "dmg.search": "Suchen: ein Name, eine Waffe, ein Element, krit...",
-  "search.tip": "Kommas: einer der Begriffe (rakk, bullymong). Die Wörter eines Begriffs: alle. -Wort: Zeilen damit ausgeblendet",
+  "search.tip": "rakk krit: Zeilen mit beiden Wörtern\nrakk, bullymong: Zeilen mit einem davon\nrakk krit, bullymong krit: Krits von Rakk oder Bullymong\n-krit: Zeilen ohne das Wort\n\"lvl 4\": genau diese Wörter (nicht Lvl 14)",
   "dmg.windowTip": "Der gezeigte Zeitraum, innerhalb der behaltenen Treffer: Griffe ziehen",
   "dmg.dealt": "Ausgeteilt",
   "dmg.taken": "Erlitten",

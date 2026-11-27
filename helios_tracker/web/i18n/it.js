@@ -429,7 +429,7 @@ export default {
   "dmg.view.recap": "Riepilogo",
   "dmg.view.log": "Registro",
   "dmg.search": "Cerca: un nome, un'arma, un elemento, critico...",
-  "search.tip": "Virgole: uno qualsiasi dei termini (rakk, bullymong). Le parole di un termine: tutte. -parola: escluse le righe che la contengono",
+  "search.tip": "rakk critico: righe con entrambe le parole\nrakk, bullymong: righe con l'una o l'altra\nrakk critico, bullymong critico: critici di Rakk o di Bullymong\n-critico: righe senza quella parola\n\"liv. 4\": esattamente queste parole (non Liv. 14)",
   "dmg.windowTip": "Il periodo mostrato, tra i colpi conservati: trascina le maniglie",
   "dmg.dealt": "Inflitti",
   "dmg.taken": "Subiti",
