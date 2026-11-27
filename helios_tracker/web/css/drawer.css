@@ -487,8 +487,10 @@
 /* the Recap (damage/recap.js): an enemy a card - its line (its name, its state: effects going on, dead -, what it took),
    its bar, what it took under it - a row per who / what with, the ones still going on top; a player's tab: their
    numbers, a row per weapon. Its own tabs under the range */
+/* (the cards in a column, a gap between them - none after the last: the list's own bottom padding only) */
+.dmcards { display: flex; flex-direction: column; gap: 5px; }
 .dmcard { background: var(--card); border: 1px solid color-mix(in srgb, var(--panel-edge) 55%, transparent); border-radius: 5px;
-  padding: 3px 8px; margin: 0 0 5px; }
+  padding: 3px 8px; }
 .dmentry { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px;
   padding: 2px 0; font-size: 11px; }
 .dmentry.opens { cursor: pointer; }

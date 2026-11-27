@@ -280,7 +280,7 @@ function enemiesHtml(store, data, words, more) {
   // (an unknown pool - never seen on the map, an object: what it took stands for it)
   const sizeOf = (x) => x.pool || x.total;
   const biggest = Math.max(...shown.map(sizeOf), 1);
-  return (playerOrder(store).length > 1 ? playersHtml(store, data) : "") + shown.map((x) => {
+  return (playerOrder(store).length > 1 ? playersHtml(store, data) : "") + `<div class="dmcards">` + shown.map((x) => {
     const dead = x.death > -Infinity, size = sizeOf(x);
     const from = running.get(x.id), fx = from ? [...new Set([...x.rows.values()]
       .filter((r) => r.tick && from.has(r.a)).map((r) => r.e))].map((e) => elementIcon(store, e)).join("") : "";
@@ -289,7 +289,7 @@ function enemiesHtml(store, data, words, more) {
       `<span class="dmstate">${fx}${dead && ![...x.rows.values()].some((r) => r.kills) ? `<span class="dmtag kill">${esc(t("dmg.dead"))}</span>` : ""}</span>` +
       `<span class="dmstats"><span class="dmstat taken"><span class="dmstatl">${esc(t("dmg.taken"))}</span>${esc(amountText(x.taken))}</span></span></div>` +
       barHtml(store, x.parts, filled, Math.max(MIN_WIDTH, size / biggest)) + takenRowsHtml(store, x, running, more) + `</div>`;
-  }).join("");
+  }).join("") + `</div>`;
 }
 
 /** A player's tab (the tab says whose: no card of theirs around it - the user): a card per section, each its tiles -
@@ -307,7 +307,7 @@ function playerHtml(store, data, id) {
   const card = (key, tiles, lists) => `<div class="dmcard dmsec"><div class="dmsubhead">${esc(t(key))}</div>` + (!tiles.length ? lists
     : `<div class="dmtrow">` + tiles.map(([label, text, cls = "", tip = ""]) => `<span class="dmtile${text ? (cls ? ` ${cls}` : "") : " none"}"${tip}>` +
       `<b>${esc(text || "–")}</b><span class="dmstatl">${esc(label)}</span></span>`).join("") + `</div>${lists}`) + `</div>`;
-  return card("dmg.offense", [amount(t("dmg.dealt"), p.dealt, "", t("dmg.dealtTip")),
+  return `<div class="dmcards">` + card("dmg.offense", [amount(t("dmg.dealt"), p.dealt, "", t("dmg.dealtTip")),
     amount(t("dmg.contribution"), p.contrib, "", t("dmg.contributionTip")),
     // (slag's tile in a game with slag only - the Pre-Sequel's, the original's have none: game.js, games SLAG)
     ...(hasFeature("slag") ? [amount(partLabel(store, 2), p.slag)] : []), [t("dmg.kills"), count(p.kills)], [t("dmg.crits"), p.shots ? percentText(p.crits, p.shots) : ""]], weaponRowsHtml(store, p)) +
@@ -316,7 +316,8 @@ function playerHtml(store, data, id) {
     downRowsHtml(store, p, data.hits)) +
     // (the revives: a card of their own - the user -, only when there are: no tiles to keep the shape of)
     (p.revives.length ? card("dmg.revives", [], reviveRowsHtml(store, p)) : "") +
-    card("dmg.healed", [amount(t("dmg.given"), p.healed, "heal"), amount(t("dmg.received"), p.received, "heal")], healRowsHtml(store, p));
+    card("dmg.healed", [amount(t("dmg.given"), p.healed, "heal"), amount(t("dmg.received"), p.received, "heal")], healRowsHtml(store, p)) +
+    `</div>`;
 }
 
 /** A player's weapons: a row each (what with - its icons, its name -, its share of what they dealt, hits, amount). */
